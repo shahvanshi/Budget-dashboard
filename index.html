@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#001427">
+<meta name="theme-color" content="#231942">
 <title>Money Compass</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --navy:#001427;--navy2:#0F2A44;--gold:#F4D58D;
-  --green:#708D81;--gbg:#E4ECE8;--gt:#3E5A4D;--sagedk:#4F6A5D;
-  --pink:#BF0603;--pbg:#FBE4E2;--pt:#8D0801;
-  --blue:#001427;--bbg:#DDE5EC;--bt:#0F2A44;
-  --amber:#D98A2B;--abg:#F9E0BE;--at:#6B3A00;
-  --purple:#F4D58D;--purbg:#FBF0CB;--purt:#5C4510;
-  --surf:#F6F0E0;--brd:#E3D9BF;--txt:#001427;--muted:#55635D;
-  --page:#F8F1DD;--card:#FFFDF8;--ibrd:#C9BC98;
-  --gbrd:#B7CBC1;--pbrd:#E8AAA6;--bbrd:#A9B8C8;--abrd:#EBC48F;--purbrd:#E6CD8A;
+  --navy:#231942;--navy2:#3A2E63;--gold:#E0B1CB;
+  --green:#5E548E;--gbg:#E9E6F2;--gt:#3E3566;--sagedk:#5E548E;
+  --pink:#A23B72;--pbg:#F6E4EE;--pt:#7A2354;
+  --blue:#231942;--bbg:#E4E0EE;--bt:#231942;
+  --amber:#9F86C0;--abg:#EFE8F6;--at:#4A3A75;
+  --purple:#BE95C4;--purbg:#F5EAF7;--purt:#5B2F66;
+  --surf:#F3EDF7;--brd:#E3D8EA;--txt:#231942;--muted:#5F5873;
+  --page:#F5F0F8;--card:#FFFCFE;--ibrd:#C9B9D6;
+  --gbrd:#C9C3DE;--pbrd:#E3B5CC;--bbrd:#B9B2CF;--abrd:#D9CBE8;--purbrd:#DDC1E2;
   --ff:Helvetica,Arial,sans-serif;
 }
 body{font-family:var(--ff);color:var(--txt);font-size:15px;line-height:1.5;background:var(--page);padding:20px;min-height:100vh}
@@ -40,11 +40,11 @@ body{font-family:var(--ff);color:var(--txt);font-size:15px;line-height:1.5;backg
 .topbar .t1{color:var(--gold);font-size:22px;font-weight:bold}
 .topbar .t2{color:rgba(255,255,255,0.5);font-size:13px;margin-top:2px}
 .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pbadge{background:rgba(255,255,255,0.13);color:rgba(255,255,255,0.9);font-size:13px;padding:6px 14px;border-radius:12px;border:0.5px solid rgba(255,255,255,0.2)}
-.sync-status{font-size:12px;padding:5px 12px;border-radius:12px;font-weight:bold;border:0.5px solid transparent}
-.sync-status.synced{background:var(--gbg);color:var(--gt);border-color:var(--gbrd)}
-.sync-status.syncing{background:var(--bbg);color:var(--bt);border-color:var(--bbrd)}
-.sync-status.error{background:var(--pbg);color:var(--pt);border-color:var(--pbrd)}
+.sync-status{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;background:#E0B1CB;box-shadow:0 0 0 3px rgba(255,255,255,0.10);cursor:default}
+.sync-status.synced{background:#7FD1A0}
+.sync-status.syncing{background:#E0B1CB;animation:syncpulse 1.2s ease-in-out infinite}
+.sync-status.error{background:#FF8FA3}
+@keyframes syncpulse{0%,100%{opacity:1}50%{opacity:.35}}
 .user-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border:0.5px solid rgba(255,255,255,0.2);border-radius:12px;padding:6px 12px;cursor:pointer;color:#fff;font-size:13px;font-family:var(--ff)}
 .user-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,0.2)}
 .nav{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -78,7 +78,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 .bdg{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:bold}
 .bdg-Income{background:var(--gbg);color:var(--gt)}.bdg-Expense{background:var(--pbg);color:var(--pt)}
 .bdg-Savings{background:var(--bbg);color:var(--bt)}.bdg-Splitwise{background:var(--purbg);color:var(--purt)}
-.pbar{height:8px;background:#EDE5CC;border-radius:20px;overflow:hidden}
+.pbar{height:8px;background:#E8E0F0;border-radius:20px;overflow:hidden}
 .pfill{height:100%;border-radius:20px;transition:width .4s}
 .pfill.green{background:var(--green)}.pfill.amber{background:var(--amber)}.pfill.red{background:var(--pink)}.pfill.blue{background:var(--blue)}.pfill.navy{background:var(--navy)}
 .fg{display:grid;gap:12px;margin-bottom:14px}
@@ -100,8 +100,8 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 .monarrow{background:var(--card);border:.5px solid var(--brd);border-radius:10px;padding:6px 16px;cursor:pointer;font-size:16px;font-family:var(--ff);color:var(--txt)}
 .pies{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
 .ou-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;margin-bottom:8px;gap:12px}
-.ou-row.over{background:#FCEDEB;border:0.5px solid var(--pbrd)}
-.ou-row.under{background:#EEF4F1;border:0.5px solid var(--gbrd)}
+.ou-row.over{background:#FAEAF2;border:0.5px solid var(--pbrd)}
+.ou-row.under{background:#EEEBF6;border:0.5px solid var(--gbrd)}
 .ou-label{font-size:11px;border-radius:8px;padding:2px 8px;font-weight:bold}
 .ou-label.over{background:var(--pbg);color:var(--pt)}.ou-label.under{background:var(--gbg);color:var(--gt)}
 .goal-card-wrap{background:var(--card);border:0.5px solid var(--brd);border-radius:20px;padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:0 1px 6px rgba(0,0,0,0.04)}
@@ -112,7 +112,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 .modal-title{font-size:18px;font-weight:bold;margin-bottom:1.25rem}
 
 /* QUICK LOG — simple input style */
-.log-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.log-wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1rem}
 .log-left{background:var(--navy);border-radius:20px;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
 .log-right{display:flex;flex-direction:column;gap:1rem}
 .log-amount-section{text-align:center;padding-bottom:1rem;border-bottom:0.5px solid rgba(255,255,255,0.1)}
@@ -155,14 +155,9 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 .rec-bubble-name{font-size:13px;font-weight:bold;color:var(--txt);margin-bottom:2px}
 .rec-bubble-amt{font-size:14px;font-weight:bold;color:var(--navy)}
 .rec-bubble-cat{font-size:11px;color:var(--muted);margin-top:2px}
-.log-tx-list{max-height:200px;overflow-y:auto}
+.log-tx-list{max-height:640px;overflow-y:auto}
 
 /* BUDGET */
-.bud-step{border-radius:20px;padding:1.25rem 1.5rem;margin-bottom:1rem;border:0.5px solid var(--brd);background:var(--card);box-shadow:0 1px 6px rgba(0,0,0,0.04)}
-.bud-step-hdr{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
-.bud-step-num{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.bud-step-title{font-size:16px;font-weight:bold}
-.bud-step-sub{font-size:13px;color:var(--muted);margin-top:2px}
 .fixed-exp-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surf);border-radius:14px;margin-bottom:8px}
 .var-exp-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surf);border-radius:14px;margin-bottom:8px}
 .var-exp-input{width:120px;padding:6px 10px;border:0.5px solid var(--ibrd);border-radius:10px;font-size:15px;text-align:right;font-family:var(--ff);background:var(--card)}
@@ -182,12 +177,12 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 /* RECURRING MANAGEMENT PAGE */
 .rec-card{background:var(--card);border:0.5px solid var(--brd);border-radius:16px;padding:1.1rem 1.25rem;position:relative;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
 .rec-card-actions{display:flex;gap:6px;margin-top:10px}
+.rec-card-actions .btn{white-space:nowrap}
 
 @media(max-width:760px){
   body{padding:10px}
   .topbar{border-radius:14px;padding:12px 14px}
   .topbar .t1{font-size:18px}
-  .pbadge{display:none}
   .log-wrap,.pies{grid-template-columns:1fr}
   .log-left{border-radius:16px;padding:1.25rem}
   .fg.g4{grid-template-columns:1fr 1fr}
@@ -195,7 +190,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
   .fg.g2{grid-template-columns:1fr}
   .metrics{grid-template-columns:1fr 1fr}
   .card{padding:1rem 1.1rem;border-radius:16px}
-  .bud-step,.goal-card-wrap{padding:1rem 1.1rem;border-radius:16px}
+  .goal-card-wrap{padding:1rem 1.1rem;border-radius:16px}
   .goal-card-wrap>div:first-child{flex-wrap:wrap}
   .monnav .monlbl{min-width:150px;font-size:15px}
   .modal{padding:1.25rem;border-radius:18px}
@@ -220,8 +215,27 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 .shdr.green{background:var(--sagedk)}
 .shdr.purple{background:var(--gold);color:var(--navy)}
 .log-submit-btn.ready{background:var(--gold);color:var(--navy)}
-.log-submit-btn.not-ready{color:rgba(255,255,255,0.45)}
+.log-submit-btn.not-ready{color:rgba(255,255,255,0.7)}
 .alloc-pool-bar .val{color:var(--gold)}
+
+/* quick log: categories inside the dark card */
+.log-meta{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.log-left .cat-type-tabs{margin:0}
+.log-left .cat-type-tab{background:var(--navy2);color:#fff;border:none}
+.log-left .cat-type-tab.active-inc,.log-left .cat-type-tab.active-exp,.log-left .cat-type-tab.active-sav,.log-left .cat-type-tab.active-sw{background:var(--gold);color:var(--navy)}
+.log-left .cat-buttons-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.log-left .cat-btn-tile{background:var(--navy2);border:1.5px solid transparent}
+.log-left .cat-btn-tile:hover{background:#4A3D78;border-color:transparent}
+.log-left .cat-btn-tile.sel-inc,.log-left .cat-btn-tile.sel-exp,.log-left .cat-btn-tile.sel-sav,.log-left .cat-btn-tile.sel-sw{background:var(--navy2);border-color:var(--gold)}
+.log-left .cat-btn-name{color:#fff}
+.log-left .cat-btn-tile.sel-inc .cat-btn-name,.log-left .cat-btn-tile.sel-exp .cat-btn-name,.log-left .cat-btn-tile.sel-sav .cat-btn-name,.log-left .cat-btn-tile.sel-sw .cat-btn-name{color:var(--gold)}
+/* overview hero */
+.hero{background:var(--navy);border-radius:20px;padding:1.25rem 1.5rem;margin-bottom:1rem;color:#fff}
+.hero-lbl{font-size:13px;color:#C9B9D6}
+.hero-val{font-size:40px;font-weight:bold;margin:2px 0;line-height:1.15}
+.hero-sub{font-size:13px;color:#C9B9D6}
+.setup-h{font-size:18px;font-weight:bold;margin:1.25rem 0 .75rem;color:var(--txt)}
+@media(max-width:760px){.cat-grid3{grid-template-columns:1fr !important}.log-meta{grid-template-columns:1fr}.log-left .cat-buttons-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-val{font-size:32px}}
 </style>
 </head>
 <body>
@@ -250,10 +264,9 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 <!-- APP -->
 <div id="app-screen">
   <div class="topbar">
-    <div><div class="t1">Money Compass</div><div class="t2">Personal finance · CAD</div></div>
+    <div><div class="t1">Money Compass</div><div class="t2">Personal finance · CAD · <span id="top-period"></span></div></div>
     <div class="topbar-right">
-      <span class="sync-status syncing" id="sync-status">⬤ Connecting...</span>
-      <span class="pbadge" id="top-period"></span>
+      <span class="sync-status syncing" id="sync-status" role="status" title="Connecting…" aria-label="Connecting…"></span>
       <button class="user-btn" id="btn-signout">
         <img class="user-avatar" id="user-avatar" src="" alt="">
         <span id="user-name"></span>
@@ -264,58 +277,46 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 
   <div class="nav" id="main-nav">
     <button class="navbtn active" data-page="log">Quick log</button>
-    <button class="navbtn" data-page="recurring">Recurring</button>
+    <button class="navbtn" data-page="pending">To confirm <span id="pend-count" style="display:none;background:var(--pink);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:4px"></span></button>
+    <button class="navbtn" data-page="setup">Setup</button>
     <button class="navbtn" data-page="overview">Overview</button>
-    <button class="navbtn" data-page="budget">Budget</button>
     <button class="navbtn" data-page="goals">Goals &amp; Savings</button>
     <button class="navbtn" data-page="splitwise">Splitwise</button>
-    <button class="navbtn" data-page="categories">Categories</button>
   </div>
 
   <!-- QUICK LOG -->
   <div id="page-log" class="page active">
     <div class="log-wrap">
-      <!-- LEFT: input form -->
       <div class="log-left">
         <div class="log-amount-section">
           <div class="log-amount-label">Amount (CA$)</div>
           <input type="number" class="log-amount-input" id="log-amt" placeholder="0.00" min="0" step="0.01">
         </div>
-        <div>
-          <label style="color:rgba(255,255,255,0.5);font-size:12px;margin-bottom:5px">Date</label>
-          <input type="date" id="log-date" class="log-date-input">
+        <div class="cat-type-tabs" id="cat-type-tabs">
+          <button class="cat-type-tab" data-type="Expense">Expenses</button>
+          <button class="cat-type-tab" data-type="Income">Income</button>
+          <button class="cat-type-tab" data-type="Savings">Savings</button>
+          <button class="cat-type-tab" data-type="Splitwise">Splitwise</button>
         </div>
-        <div>
-          <label style="color:rgba(255,255,255,0.5);font-size:12px;margin-bottom:5px">Note (optional)</label>
-          <input type="text" class="log-note-input" id="log-note" placeholder="e.g. Metro grocery run">
+        <div class="cat-buttons-grid" id="cat-buttons"></div>
+        <div class="log-meta">
+          <div>
+            <label style="color:rgba(255,255,255,0.6);font-size:12px;margin-bottom:5px">Date</label>
+            <input type="date" id="log-date" class="log-date-input">
+          </div>
+          <div>
+            <label style="color:rgba(255,255,255,0.6);font-size:12px;margin-bottom:5px">Note (optional)</label>
+            <input type="text" class="log-note-input" id="log-note" placeholder="e.g. Metro grocery run">
+          </div>
         </div>
         <button class="log-submit-btn not-ready" id="log-submit">Select a category</button>
-        <span id="log-fb" style="font-size:13px;color:var(--gt);text-align:center;min-height:18px"></span>
+        <span id="log-fb" style="font-size:13px;color:#E0B1CB;text-align:center;min-height:18px"></span>
       </div>
 
-      <!-- RIGHT: categories + recurring + recent -->
       <div class="log-right">
-        <div class="card" style="margin:0;flex-shrink:0">
-          <div style="font-size:15px;font-weight:bold;margin-bottom:10px">Category</div>
-          <div class="cat-type-tabs" id="cat-type-tabs">
-            <button class="cat-type-tab" data-type="Expense">Expenses</button>
-            <button class="cat-type-tab" data-type="Income">Income</button>
-            <button class="cat-type-tab" data-type="Savings">Savings</button>
-            <button class="cat-type-tab" data-type="Splitwise">Splitwise</button>
-          </div>
-          <div class="cat-buttons-grid" id="cat-buttons"></div>
-        </div>
-
-        <!-- Recurring bubbles — equal size, no status colours -->
-        <div class="card" style="margin:0;flex-shrink:0">
-          <div style="font-size:13px;font-weight:bold;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Recurring bills</div>
-          <div class="rec-bubbles" id="rec-bubbles"></div>
-        </div>
-
-        <!-- Recent transactions -->
         <div class="card" style="margin:0;flex:1">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <div style="font-size:15px;font-weight:bold">Recent</div>
+            <div style="font-size:16px;font-weight:bold">Recent transactions</div>
             <select id="tx-filter" style="width:auto;font-size:12px;padding:4px 8px;border-radius:8px">
               <option value="all">All</option><option value="Income">Income</option>
               <option value="Expense">Expenses</option><option value="Savings">Savings</option><option value="Splitwise">Splitwise</option>
@@ -335,56 +336,17 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
       <button class="monarrow" id="btn-next">&#8594;</button>
       <span id="ov-cur-tag" style="font-size:12px;color:var(--muted);margin-left:4px"></span>
     </div>
+    <div id="ov-hero"></div>
     <div class="metrics" id="ov-metrics"></div>
     <div class="pies">
       <div class="card" style="margin:0"><div style="font-size:15px;font-weight:bold;margin-bottom:10px">Spending breakdown</div><div style="position:relative;height:210px"><canvas id="exp-pie"></canvas></div></div>
       <div class="card" style="margin:0"><div style="font-size:15px;font-weight:bold;margin-bottom:10px">Savings breakdown</div><div style="position:relative;height:210px"><canvas id="sav-pie"></canvas></div></div>
     </div>
     <div class="card">
-      <div style="font-size:16px;font-weight:bold;margin-bottom:1rem">Budget check — over &amp; under</div>
+      <div style="font-size:16px;font-weight:bold;margin-bottom:1rem">Compared with last month</div>
       <div id="ou-panel"></div>
     </div>
     <div class="card"><div style="font-size:16px;font-weight:bold;margin-bottom:1rem">Insights</div><div id="ov-insights"></div></div>
-  </div>
-
-  <!-- BUDGET -->
-  <div id="page-budget" class="page">
-    <div class="monnav" style="margin-bottom:0.75rem">
-      <button class="monarrow" id="bud-prev">&#8592;</button>
-      <div class="monlbl" id="bud-month-lbl"></div>
-      <button class="monarrow" id="bud-next">&#8594;</button>
-    </div>
-    <div class="note blue"><strong>Income &amp; rent are offset.</strong> Income paid end-of-month and rent paid end-of-month both count toward the next month's budget automatically.</div>
-    <div class="bud-step">
-      <div class="bud-step-hdr">
-        <div class="bud-step-num">1</div>
-        <div><div class="bud-step-title">Income available this month</div><div class="bud-step-sub">Income logged last month (offset forward)</div></div>
-      </div>
-      <div id="bud-income-display"></div>
-    </div>
-    <div class="bud-step">
-      <div class="bud-step-hdr">
-        <div class="bud-step-num">2</div>
-        <div><div class="bud-step-title">Fixed expenses</div><div class="bud-step-sub">From your recurring bills — editable for this month</div></div>
-      </div>
-      <div id="bud-fixed-list"></div>
-    </div>
-    <div class="bud-step">
-      <div class="bud-step-hdr">
-        <div class="bud-step-num">3</div>
-        <div><div class="bud-step-title">Variable expenses</div><div class="bud-step-sub">Set your flexible spending budget for this month</div></div>
-      </div>
-      <div id="bud-variable-list"></div>
-    </div>
-    <div class="remaining-bar">
-      <div class="lbl">Available to save / allocate</div>
-      <div class="val" id="bud-remaining-val">CA$0</div>
-      <div class="sub" id="bud-remaining-sub">Income − fixed − variable</div>
-    </div>
-    <div style="display:flex;gap:10px;align-items:center">
-      <button class="btn navy" id="btn-save-bud">Save this month's budget</button>
-      <span id="bud-fb" style="font-size:13px"></span>
-    </div>
   </div>
 
   <!-- GOALS & SAVINGS (merged) -->
@@ -472,10 +434,50 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
     </div>
   </div>
 
-  <!-- CATEGORIES -->
-  <div id="page-categories" class="page">
+  <!-- TO CONFIRM (Apple Wallet payments) -->
+  <div id="page-pending" class="page">
+    <div class="card">
+      <div class="shdr purple">To confirm</div>
+      <div style="font-size:13px;color:var(--muted);margin:10px 0">Card payments from Apple Wallet land here. Say what each one is.</div>
+      <div id="pend-msg" style="font-size:13px;color:var(--pt);margin-bottom:8px"></div>
+      <div id="pend-list"></div>
+      <button class="btn sm" id="pend-refresh" style="margin-top:10px">Refresh</button>
+    </div>
+    <div class="card">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:1rem">Held for month end</div>
+      <div id="pend-held"></div>
+    </div>
+  </div>
+
+  <!-- SETUP (recurring bills + categories) -->
+  <div id="page-setup" class="page">
+    <div class="setup-h" style="margin-top:0">Recurring bills</div>
+    <div class="card">
+      <div class="shdr navy">Add a recurring bill</div>
+      <div class="fg g4">
+        <div><label>Name</label><input type="text" id="rec-name" placeholder="e.g. Rent"></div>
+        <div><label>Amount (CA$)</label><input type="number" id="rec-amt" placeholder="1500" min="0" step="0.01"></div>
+        <div><label>Category</label><select id="rec-cat"></select></div>
+        <div><label>Day of month due</label><input type="number" id="rec-day" placeholder="1" min="1" max="31"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-size:14px;color:var(--txt)">
+          <input type="checkbox" id="rec-offset" style="width:auto;cursor:pointer">
+          Count toward <strong>next month's</strong> budget (for rent paid end of month)
+        </label>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn navy" id="btn-add-rec">+ Add recurring bill</button>
+        <span id="rec-fb" style="font-size:13px"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:1rem">Your recurring bills</div>
+      <div id="rec-list"></div>
+    </div>
+    <div class="setup-h">Categories</div>
     <div class="note amber">Categories sync to your Google Sheet and appear in Quick log instantly.</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+    <div class="cat-grid3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
       <div class="card" style="margin:0">
         <div class="shdr green">Income</div>
         <div id="inc-cats-list"></div>
@@ -503,33 +505,6 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
         </div>
         <span id="sav-cat-fb" style="font-size:12px;display:block;margin-top:6px"></span>
       </div>
-    </div>
-  </div>
-
-  <!-- RECURRING MANAGEMENT -->
-  <div id="page-recurring" class="page">
-    <div class="card">
-      <div class="shdr navy">Add a recurring bill</div>
-      <div class="fg g4">
-        <div><label>Name</label><input type="text" id="rec-name" placeholder="e.g. Rent"></div>
-        <div><label>Amount (CA$)</label><input type="number" id="rec-amt" placeholder="1500" min="0" step="0.01"></div>
-        <div><label>Category</label><select id="rec-cat"></select></div>
-        <div><label>Day of month due</label><input type="number" id="rec-day" placeholder="1" min="1" max="31"></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-size:14px;color:var(--txt)">
-          <input type="checkbox" id="rec-offset" style="width:auto;cursor:pointer">
-          Count toward <strong>next month's</strong> budget (for rent paid end of month)
-        </label>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center">
-        <button class="btn navy" id="btn-add-rec">+ Add recurring bill</button>
-        <span id="rec-fb" style="font-size:13px"></span>
-      </div>
-    </div>
-    <div class="card">
-      <div style="font-size:16px;font-weight:bold;margin-bottom:1rem">Your recurring bills</div>
-      <div id="rec-list"></div>
     </div>
   </div>
 </div>
@@ -609,8 +584,8 @@ const CAT_ICONS={
   'Employment':'💼','Side Hustle':'💡','Dividends':'📈','Other Income':'💰',
   'Emergency Fund':'🏦','TFSA':'📊','FHSA':'🏡','Investment':'📈','Goal Savings':'🎯'
 };
-const PCOLS=['#BF0603','#001427','#708D81','#F4D58D','#8D0801','#3E5A4D','#D98A2B','#4A6076'];
-const SCOLS=['#001427','#708D81','#F4D58D','#BF0603','#3E5A4D','#D98A2B'];
+const PCOLS=['#A23B72','#231942','#9F86C0','#E0B1CB','#5E548E','#BE95C4','#7A2354','#7C6FA6'];
+const SCOLS=['#231942','#5E548E','#9F86C0','#BE95C4','#E0B1CB','#A23B72'];
 
 let S={
   tx:[],goals:[],
@@ -632,7 +607,7 @@ function cad(n){return'CA$'+Math.abs(n).toLocaleString('en-CA',{minimumFractionD
 function cadk(n){return n>=1000?'CA$'+(n/1000).toFixed(1)+'k':cad(n);}
 function g(id){return document.getElementById(id);}
 function fback(id,msg,ok){const el=g(id);if(!el)return;el.textContent=msg;el.style.color=ok?'var(--gt)':'var(--pt)';setTimeout(()=>el.textContent='',2500);}
-function setStatus(st,msg){const el=g('sync-status');if(!el)return;el.className='sync-status '+st;el.textContent=msg;}
+function setStatus(st,msg){const el=g('sync-status');if(!el)return;el.className='sync-status '+st;const t=String(msg).replace(/^⬤\s*/,'');el.title=t;el.setAttribute('aria-label',t);}
 function saveLocal(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(S));}catch(e){}}
 function loadLocal(){try{const s=localStorage.getItem(LOCAL_KEY);if(s)return JSON.parse(s);}catch(e){}return null;}
 
@@ -648,13 +623,21 @@ function getOffsetFixed(displayMonth){
   return S.recurring;
 }
 function getBudgetForMonth(m){return S.budget[m]||{income:0,fixed:{},variable:{}};}
-function calcRemaining(m){
-  const bud=getBudgetForMonth(m);
+function calcLeftParts(m){
   const inc=getOffsetIncome(m);
-  const fixedTotal=Object.values(bud.fixed||{}).reduce((s,v)=>s+v,0);
-  const varTotal=Object.values(bud.variable||{}).reduce((s,v)=>s+v,0);
-  return inc-fixedTotal-varTotal;
+  const txm=S.tx.filter(t=>mOf(t.date)===m);
+  const spent=txm.filter(t=>t.type==='Expense'||t.type==='Splitwise').reduce((a,t)=>a+t.amount,0);
+  const saved=txm.filter(t=>t.type==='Savings').reduce((a,t)=>a+t.amount,0);
+  let upcoming=0;
+  if(m>=curM()){
+    S.recurring.filter(r=>r.type==='Expense').forEach(r=>{
+      const done=txm.some(t=>t.type==='Expense'&&String(t.notes||'').indexOf(r.name)===0);
+      if(!done)upcoming+=r.amount;
+    });
+  }
+  return{inc:inc,spent:spent,saved:saved,upcoming:upcoming,left:inc-spent-saved-upcoming};
 }
+function calcRemaining(m){return calcLeftParts(m).left;}
 
 // ── AUTH ──
 function loadGIS(){return new Promise(r=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=r;s.onerror=r;document.head.appendChild(s);});}
@@ -682,13 +665,14 @@ async function onSignedIn(){
     .then(r=>r.ok?r.json():null).then(info=>{
       if(info){g('user-name').textContent=info.given_name||'';if(info.picture)g('user-avatar').src=info.picture;}
     }).catch(()=>{});
-  g('top-period').textContent=new Date().toLocaleString('default',{month:'long',year:'numeric'});
+  g('top-period').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   g('log-date').value=today();
   const local=loadLocal();
   if(local){S={...S,...local};if(!S.cats)S.cats={...DEFAULT_CATS};if(!S.recurring)S.recurring=[];if(!S.budget)S.budget={};}
   populateCatUI();renderTx();renderRecBubbles();
   try{await ensureSheets();await loadFromSheets();populateCatUI();renderTx();renderRecBubbles();}
   catch(e){setStatus('error','⬤ Sync error — using local data');console.error(e);}
+  pendRefresh().then(()=>{if(location.hash==='#confirm'){const b=document.querySelector('.navbtn[data-page="pending"]');if(b)b.click();}});
 }
 g('btn-signin').addEventListener('click',function(){
   localStorage.removeItem('gtoken');localStorage.removeItem('gtoken_expiry');
@@ -791,11 +775,10 @@ g('main-nav').addEventListener('click',function(e){
   document.querySelectorAll('.navbtn').forEach(el=>el.classList.remove('active'));
   g('page-'+pg).classList.add('active');btn.classList.add('active');
   if(pg==='overview')renderOverview();
-  else if(pg==='budget')renderBudget();
   else if(pg==='goals')renderGoalsPage();
   else if(pg==='splitwise')renderSwHistory();
-  else if(pg==='categories')renderCategoryPills();
-  else if(pg==='recurring')renderRecPage();
+  else if(pg==='pending'){pendRender();pendRefresh();}
+  else if(pg==='setup'){renderCategoryPills();renderRecPage();}
 });
 
 // ── LOG FORM ──
@@ -829,7 +812,8 @@ g('log-submit').addEventListener('click',function(){
 function populateCatUI(){
   const allCats=[...S.cats.inc.map(c=>({c,t:'Income'})),...S.cats.exp.map(c=>({c,t:'Expense'})),...S.cats.sav.map(c=>({c,t:'Savings'}))];
   const recCat=g('rec-cat');
-  if(recCat)recCat.innerHTML=allCats.map(x=>`<option value="${x.c}|${x.t}">${x.c} (${x.t})</option>`).join('');
+  const recCats=[...S.cats.exp.map(c=>({c,t:'Expense'})),...S.cats.inc.map(c=>({c,t:'Income'})),...S.cats.sav.map(c=>({c,t:'Savings'}))];
+  if(recCat)recCat.innerHTML=recCats.map(x=>`<option value="${x.c}|${x.t}">${x.c} (${x.t})</option>`).join('');
   const erCat=g('er-cat');
   if(erCat)erCat.innerHTML=allCats.map(x=>`<option value="${x.c}|${x.t}">${x.c} (${x.t})</option>`).join('');
   renderCatButtons();renderCategoryPills();
@@ -917,11 +901,19 @@ function renderRecPage(){
         <div style="font-size:20px;font-weight:bold;color:var(--navy);margin-bottom:4px">${cad(rec.amount)}</div>
         <div style="font-size:12px;color:var(--muted)">${rec.cat} · Due ${rec.day}${rec.day===1?'st':rec.day===2?'nd':rec.day===3?'rd':'th'} of month</div>
         <div class="rec-card-actions">
+          <button class="btn sm navy" data-lognow="${rec.id}">Log now</button>
           <button class="btn sm" data-editrec="${rec.id}">✏️ Edit</button>
           <button class="btn sm danger" data-delrec="${rec.id}">Remove</button>
         </div>
       </div>`).join('')}
   </div>`;
+  el.querySelectorAll('[data-lognow]').forEach(btn=>btn.addEventListener('click',function(){
+    const rec=S.recurring.find(r=>r.id===parseInt(this.dataset.lognow));if(!rec)return;
+    const date=today();
+    if(!confirm('Log '+rec.name+' — '+cad(rec.amount)+' on '+date+'?'))return;
+    S.tx.unshift({id:Date.now(),date:date,amount:rec.amount,cat:rec.cat,type:rec.type,notes:rec.name});
+    scheduleSave();renderTx();fback('rec-fb',rec.name+' logged!',true);
+  }));
   el.querySelectorAll('[data-editrec]').forEach(btn=>btn.addEventListener('click',function(){
     const rec=S.recurring.find(r=>r.id===parseInt(this.dataset.editrec));if(rec)openEditRec(rec);
   }));
@@ -988,70 +980,6 @@ g('btn-add-inc-cat').addEventListener('click',()=>addCat('inc','new-inc-cat','in
 g('btn-add-exp-cat').addEventListener('click',()=>addCat('exp','new-exp-cat','exp-cat-fb'));
 g('btn-add-sav-cat').addEventListener('click',()=>addCat('sav','new-sav-cat','sav-cat-fb'));
 
-// ── BUDGET ──
-g('bud-prev').addEventListener('click',function(){budM=shiftM(budM,-1);renderBudget();});
-g('bud-next').addEventListener('click',function(){budM=shiftM(budM,1);renderBudget();});
-function renderBudget(){
-  g('bud-month-lbl').textContent=mLabel(budM);
-  const bud=getBudgetForMonth(budM);
-  const offsetInc=getOffsetIncome(budM);
-  const prevM=shiftM(budM,-1);
-  g('bud-income-display').innerHTML=`
-    <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--gbg);border-radius:14px;border:0.5px solid var(--gbrd)">
-      <div style="font-size:24px">💰</div>
-      <div>
-        <div style="font-size:13px;color:var(--muted)">Income logged in ${mLabel(prevM)}</div>
-        <div style="font-size:24px;font-weight:bold;color:var(--gt)">${cad(offsetInc)}</div>
-      </div>
-    </div>`;
-  const fixedEl=g('bud-fixed-list');
-  if(S.recurring.length){
-    fixedEl.innerHTML=S.recurring.map(rec=>{
-      // offset bills: show in the month they're budgeted for (next month if offset=true)
-      const savedAmt=bud.fixed[rec.name]!==undefined?bud.fixed[rec.name]:rec.amount;
-      const offsetTag=rec.offset?'<span style="font-size:11px;color:var(--blue);background:var(--bbg);padding:2px 7px;border-radius:8px;margin-left:6px">next-month</span>':'';
-      return`<div class="fixed-exp-row">
-        <div style="font-size:18px">${CAT_ICONS[rec.cat]||'💳'}</div>
-        <div style="flex:1;font-size:15px;font-weight:bold">${rec.name}${offsetTag}</div>
-        <input type="number" class="var-exp-input" value="${savedAmt}" data-fixed="${rec.name}" placeholder="${rec.amount}">
-        <span style="font-size:14px;color:var(--muted)" title="Pre-filled from recurring">🔒</span>
-      </div>`;
-    }).join('');
-    fixedEl.querySelectorAll('[data-fixed]').forEach(inp=>inp.addEventListener('input',updateRemaining));
-  } else {
-    fixedEl.innerHTML='<div style="font-size:13px;color:var(--muted);padding:6px 0">No recurring bills set up yet. Add them in the Recurring tab.</div>';
-  }
-  const varEl=g('bud-variable-list');
-  varEl.innerHTML=S.cats.exp.map(cat=>{
-    const savedAmt=bud.variable[cat]||0;
-    return`<div class="var-exp-row">
-      <div style="font-size:18px">${CAT_ICONS[cat]||'💳'}</div>
-      <div style="flex:1;font-size:15px;font-weight:bold">${cat}</div>
-      <input type="number" class="var-exp-input" value="${savedAmt||''}" data-var="${cat}" placeholder="0">
-    </div>`;
-  }).join('');
-  varEl.querySelectorAll('[data-var]').forEach(inp=>inp.addEventListener('input',updateRemaining));
-  updateRemaining();
-}
-function updateRemaining(){
-  const offsetInc=getOffsetIncome(budM);
-  let fixedTotal=0,varTotal=0;
-  document.querySelectorAll('[data-fixed]').forEach(inp=>{fixedTotal+=parseFloat(inp.value)||0;});
-  document.querySelectorAll('[data-var]').forEach(inp=>{varTotal+=parseFloat(inp.value)||0;});
-  const remaining=offsetInc-fixedTotal-varTotal;
-  const remEl=g('bud-remaining-val');
-  if(remEl){remEl.textContent=cad(remaining);remEl.style.color=remaining>=0?'#F4D58D':'#F2A8A5';}
-  const subEl=g('bud-remaining-sub');
-  if(subEl)subEl.textContent=`${cad(offsetInc)} income − ${cad(fixedTotal)} fixed − ${cad(varTotal)} variable`;
-}
-g('btn-save-bud').addEventListener('click',function(){
-  if(!S.budget[budM])S.budget[budM]={income:0,fixed:{},variable:{}};
-  S.budget[budM].income=getOffsetIncome(budM);
-  document.querySelectorAll('[data-fixed]').forEach(inp=>{const v=parseFloat(inp.value);if(!isNaN(v))S.budget[budM].fixed[inp.dataset.fixed]=v;});
-  document.querySelectorAll('[data-var]').forEach(inp=>{const v=parseFloat(inp.value);if(!isNaN(v)&&v>0)S.budget[budM].variable[inp.dataset.var]=v;});
-  scheduleSave();fback('bud-fb','Budget saved!',true);updateRemaining();
-});
-
 // ── OVERVIEW ──
 g('btn-prev').addEventListener('click',function(){ovM=shiftM(ovM,-1);renderOverview();});
 g('btn-next').addEventListener('click',function(){ovM=shiftM(ovM,1);renderOverview();});
@@ -1071,14 +999,17 @@ function renderOverview(){
     <div class="met ${net>=0?'green':'red'}"><div class="lbl">Net balance</div><div class="val">${net>=0?'+':''}${cadk(net)}</div></div>
     <div class="met ${sr>=20?'green':'amber'}"><div class="lbl">Savings rate</div><div class="val">${sr}%</div></div>
     <div class="met purple"><div class="lbl">Splitwise</div><div class="val">${cadk(sw)}</div></div>`;
+  const lp=calcLeftParts(ovM);
+  const neg=lp.left<0;
+  g('ov-hero').innerHTML=`<div class="hero"><div class="hero-lbl">Left this month</div><div class="hero-val" style="color:${neg?'#F4A6C8':'var(--gold)'}">${neg?'−':''}${cad(lp.left)}</div><div class="hero-sub">${lp.inc>0?cad(lp.inc)+' income (last month\'s pay)':'No income logged last month yet'} − ${cad(lp.spent)} spent${lp.saved?' − '+cad(lp.saved)+' saved':''}${lp.upcoming?' − '+cad(lp.upcoming)+' bills still to come':''}</div></div>`;
   drawExpPie(txm);drawSavPie(txm);renderOverUnder(txm);
   const ins=[];
   const sRate=inc>0?sav/inc:0;
-  if(sRate>=0.2)ins.push({c:'#708D81',t:`Savings rate ${Math.round(sRate*100)}% — above 20%. Great work.`});
-  else if(inc>0)ins.push({c:'#D98A2B',t:`Savings rate is ${Math.round(sRate*100)}%. Aim for ${cad(inc*0.2)} (20%) to build wealth consistently.`});
-  if(sw>0)ins.push({c:'#C9A14A',t:`Splitwise share: ${cad(sw)} — included in expenses total.`});
-  if(exp>inc*0.7&&inc>0)ins.push({c:'#BF0603',t:`Expenses are ${Math.round((exp/inc)*100)}% of income. Review discretionary spending.`});
-  if(!ins.length)ins.push({c:'#55635D',t:'Add transactions to unlock personalised insights.'});
+  if(sRate>=0.2)ins.push({c:'#5E548E',t:`Savings rate ${Math.round(sRate*100)}% — above 20%. Great work.`});
+  else if(inc>0)ins.push({c:'#9F86C0',t:`Savings rate is ${Math.round(sRate*100)}%. Aim for ${cad(inc*0.2)} (20%) to build wealth consistently.`});
+  if(sw>0)ins.push({c:'#BE95C4',t:`Splitwise share: ${cad(sw)} — included in expenses total.`});
+  if(exp>inc*0.7&&inc>0)ins.push({c:'#A23B72',t:`Expenses are ${Math.round((exp/inc)*100)}% of income. Review discretionary spending.`});
+  if(!ins.length)ins.push({c:'#5F5873',t:'Add transactions to unlock personalised insights.'});
   g('ov-insights').innerHTML=ins.map(i=>`<div class="insight"><div class="idot" style="background:${i.c}"></div><div>${i.t}</div></div>`).join('');
 }
 function killChart(k){if(CH[k]){CH[k].destroy();delete CH[k];}}
@@ -1087,37 +1018,29 @@ function drawExpPie(txm){
   const em={};txm.filter(t=>t.type==='Expense'||t.type==='Splitwise').forEach(t=>{em[t.cat]=(em[t.cat]||0)+t.amount;});
   const rows=Object.entries(em).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   if(!rows.length)return;
-  CH['exp']=new Chart(g('exp-pie'),{type:'doughnut',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>Math.round(r[1])),backgroundColor:PCOLS.slice(0,rows.length),borderWidth:2,borderColor:'#FFFDF8'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{size:11,family:'Helvetica'},padding:6,boxWidth:10}}}}});
+  CH['exp']=new Chart(g('exp-pie'),{type:'doughnut',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>Math.round(r[1])),backgroundColor:PCOLS.slice(0,rows.length),borderWidth:2,borderColor:'#FFFCFE'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{size:11,family:'Helvetica'},padding:6,boxWidth:10}}}}});
 }
 function drawSavPie(txm){
   killChart('sav');
   const sm={};txm.filter(t=>t.type==='Savings').forEach(t=>{sm[t.cat]=(sm[t.cat]||0)+t.amount;});
   const rows=Object.entries(sm).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   if(!rows.length)return;
-  CH['sav']=new Chart(g('sav-pie'),{type:'doughnut',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>Math.round(r[1])),backgroundColor:SCOLS.slice(0,rows.length),borderWidth:2,borderColor:'#FFFDF8'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{size:11,family:'Helvetica'},padding:6,boxWidth:10}}}}});
+  CH['sav']=new Chart(g('sav-pie'),{type:'doughnut',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>Math.round(r[1])),backgroundColor:SCOLS.slice(0,rows.length),borderWidth:2,borderColor:'#FFFCFE'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{size:11,family:'Helvetica'},padding:6,boxWidth:10}}}}});
 }
 function renderOverUnder(txm){
   const panel=g('ou-panel');
-  const bud=getBudgetForMonth(ovM);
-  const allBudCats={...bud.fixed,...bud.variable};
-  const rows=[];
-  Object.entries(allBudCats).forEach(([cat,budg])=>{
-    if(!budg)return;
-    const actual=txm.filter(t=>t.cat===cat).reduce((s,t)=>s+t.amount,0);
-    rows.push({cat,budg,actual,diff:actual-budg});
-  });
-  if(!rows.length){panel.innerHTML='<div class="empty" style="padding:0.5rem 0">Save a budget for this month to see the breakdown.</div>';return;}
-  const over=rows.filter(r=>r.diff>0).sort((a,b)=>b.diff-a.diff);
-  const under=rows.filter(r=>r.diff<=0).sort((a,b)=>a.diff-b.diff);
+  const prevM=shiftM(ovM,-1);
+  const sumBy=list=>{const o={};list.filter(t=>t.type==='Expense'||t.type==='Splitwise').forEach(t=>{o[t.cat]=(o[t.cat]||0)+t.amount;});return o;};
+  const cur=sumBy(txm),prev=sumBy(S.tx.filter(t=>mOf(t.date)===prevM));
+  const cats=[...new Set([...Object.keys(cur),...Object.keys(prev)])];
+  const rows=cats.map(c=>({cat:c,now:cur[c]||0,before:prev[c]||0})).map(r=>({...r,diff:r.now-r.before})).filter(r=>Math.abs(r.diff)>=1);
+  if(!rows.length||!Object.keys(prev).length){panel.innerHTML='<div class="empty" style="padding:0.5rem 0">Once you have two months of transactions, this shows where spending went up or down.</div>';return;}
+  const up=rows.filter(r=>r.diff>0).sort((a,b)=>b.diff-a.diff).slice(0,6);
+  const down=rows.filter(r=>r.diff<0).sort((a,b)=>a.diff-b.diff).slice(0,6);
+  const row=(r,cls)=>`<div class="ou-row ${cls}"><div style="font-size:14px;font-weight:bold;flex:1">${r.cat}</div><div style="font-size:13px;color:var(--muted)">${cad(r.now)} vs ${cad(r.before)}</div><div style="font-size:14px;font-weight:bold;min-width:84px;text-align:right;color:${cls==='over'?'var(--pt)':'var(--gt)'}">${r.diff>0?'+':'−'}${cad(r.diff)}</div></div>`;
   let html='';
-  if(over.length){
-    html+=`<div style="font-size:12px;font-weight:bold;color:var(--pt);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Over budget</div>`;
-    html+=over.map(r=>`<div class="ou-row over"><div style="font-size:14px;font-weight:bold;flex:1">${r.cat}</div><div style="font-size:13px;color:var(--muted)">${cad(r.actual)} / ${cad(r.budg)}</div><div style="font-size:14px;font-weight:bold;color:var(--pt)">+${cad(r.diff)}</div><span class="ou-label over">Over</span></div>`).join('');
-  }
-  if(under.length){
-    html+=`<div style="font-size:12px;font-weight:bold;color:var(--gt);text-transform:uppercase;letter-spacing:.05em;margin:${over.length?'16px':0} 0 8px">Under budget</div>`;
-    html+=under.map(r=>`<div class="ou-row under"><div style="font-size:14px;font-weight:bold;flex:1">${r.cat}</div><div style="font-size:13px;color:var(--muted)">${cad(r.actual)} / ${cad(r.budg)}</div><div style="font-size:14px;font-weight:bold;color:var(--gt)">${cad(Math.abs(r.diff))} left</div><span class="ou-label under">On track</span></div>`).join('');
-  }
+  if(up.length){html+='<div style="font-size:12px;font-weight:bold;color:var(--pt);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Spending up</div>'+up.map(r=>row(r,'over')).join('');}
+  if(down.length){html+='<div style="font-size:12px;font-weight:bold;color:var(--gt);text-transform:uppercase;letter-spacing:.05em;margin:'+(up.length?'16px':'0')+' 0 8px">Spending down</div>'+down.map(r=>row(r,'under')).join('');}
   panel.innerHTML=html;
 }
 
@@ -1337,6 +1260,90 @@ g('sw-file').addEventListener('change',e=>{
 });
 g('sw-me').addEventListener('change',swRender);
 g('sw-month').addEventListener('change',swRender);
+
+// ── TO CONFIRM (Apple Wallet payments) ──
+const PEND_SH='Pending';
+let pendRows=[];
+function pendMap(){try{return JSON.parse(localStorage.getItem('mc_merchcat')||'{}');}catch(e){return{};}}
+function pendRemember(m,c){try{const o=pendMap();o[m.toLowerCase()]=c;localStorage.setItem('mc_merchcat',JSON.stringify(o));}catch(e){}}
+function pendBadge(){
+  const n=pendRows.filter(p=>p.status==='new').length,el=g('pend-count');
+  el.textContent=n;el.style.display=n?'inline-block':'none';
+}
+async function pendRefresh(){
+  try{
+    const d=await sheetsReq(`${BASE}/values/${encodeURIComponent(PEND_SH+'!A2:H1000')}`);
+    pendRows=(d.values||[]).map((r,i)=>({row:i+2,id:String(r[0]||''),date:String(r[1]||today()),merchant:String(r[2]||'Unknown'),amount:parseFloat(r[3])||0,card:String(r[4]||''),status:String(r[5]||'new').trim()||'new',cat:String(r[7]||'').trim()})).filter(p=>p.id);
+  }catch(e){pendRows=[];}
+  await pendImportConfirmed();
+  pendBadge();
+  if(g('page-pending').classList.contains('active'))pendRender();
+}
+async function pendImportConfirmed(){
+  const todo=pendRows.filter(p=>p.status==='mine');
+  if(!todo.length)return;
+  let added=0;
+  for(const p of todo){
+    const tag='[pend:'+p.id+']';
+    if(!S.tx.some(t=>(t.notes||'').includes(tag))){
+      const cat=S.cats.exp.includes(p.cat)?p.cat:'Other Expense';
+      S.tx.unshift({id:Date.now()+Math.random(),date:p.date,amount:p.amount,cat:cat,type:'Expense',notes:p.merchant+' '+tag});
+      added++;
+    }
+    try{
+      const rng=PEND_SH+'!F'+p.row;
+      await sheetsReq(`${BASE}/values/${encodeURIComponent(rng)}?valueInputOption=RAW`,{method:'PUT',body:JSON.stringify({range:rng,majorDimension:'ROWS',values:[['logged']]})});
+      p.status='logged';
+    }catch(e){console.error(e);}
+  }
+  if(added){scheduleSave();renderTx();}
+}
+function pendRender(){
+  const nw=pendRows.filter(p=>p.status==='new'),held=pendRows.filter(p=>p.status==='splitwise'||p.status==='saumya');
+  const map=pendMap();
+  const opts=sel=>S.cats.exp.map(c=>`<option${c===sel?' selected':''}>${swEsc(c)}</option>`).join('');
+  g('pend-list').innerHTML=nw.length?nw.map(p=>`<div class="txrow" style="gap:10px;flex-wrap:wrap">
+    <div style="flex:1;min-width:150px"><div style="font-weight:bold;font-size:15px">${swEsc(p.merchant)}</div><div style="font-size:12px;color:var(--muted)">${swEsc(p.date)}${p.card?' · '+swEsc(p.card):''}</div></div>
+    <div style="font-weight:bold;font-size:16px">${cad(p.amount)}</div>
+    <select class="pend-cat" data-id="${swEsc(p.id)}" style="width:auto">${opts(map[p.merchant.toLowerCase()]||'Other Expense')}</select>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;width:100%">
+      <button class="btn navy sm" data-pa="mine" data-id="${swEsc(p.id)}">Mine</button>
+      <button class="btn sm" data-pa="splitwise" data-id="${swEsc(p.id)}">Splitwise</button>
+      <button class="btn sm" data-pa="saumya" data-id="${swEsc(p.id)}">Saumya's card</button>
+      <button class="btn sm" data-pa="skipped" data-id="${swEsc(p.id)}">Skip</button>
+    </div></div>`).join(''):'<div class="empty">Nothing waiting.</div>';
+  g('pend-held').innerHTML=held.length?held.map(p=>`<div class="txrow" style="gap:10px;flex-wrap:wrap">
+    <div style="flex:1;min-width:150px"><div style="font-weight:bold;font-size:14px">${swEsc(p.merchant)}</div><div style="font-size:12px;color:var(--muted)">${swEsc(p.date)} · ${p.status==='splitwise'?'Splitwise':"Saumya's card"}</div></div>
+    <div style="font-weight:bold">${cad(p.amount)}</div>
+    <button class="btn sm" data-pa="done" data-id="${swEsc(p.id)}">Done</button></div>`).join(''):'<div class="empty">Nothing held.</div>';
+}
+async function pendAct(id,act){
+  const p=pendRows.find(x=>x.id===id);if(!p)return;
+  const msg=g('pend-msg');msg.textContent='';
+  let status=act;
+  if(act==='mine'){
+    const sel=document.querySelector('.pend-cat[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]');
+    const cat=sel?sel.value:'Other Expense';
+    const tag='[pend:'+p.id+']';
+    if(!S.tx.some(t=>(t.notes||'').includes(tag))){
+      S.tx.unshift({id:Date.now()+Math.random(),date:p.date,amount:p.amount,cat:cat,type:'Expense',notes:p.merchant+' '+tag});
+      pendRemember(p.merchant,cat);scheduleSave();
+    }
+    status='logged';
+  }
+  try{
+    const rng=PEND_SH+'!F'+p.row;
+    await sheetsReq(`${BASE}/values/${encodeURIComponent(rng)}?valueInputOption=RAW`,{method:'PUT',body:JSON.stringify({range:rng,majorDimension:'ROWS',values:[[status]]})});
+    p.status=status;
+  }catch(e){msg.textContent='Could not update the Pending tab. Check your connection and press Refresh.';console.error(e);}
+  pendBadge();pendRender();
+  if(act==='mine'){renderTx();}
+}
+g('page-pending').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='pend-refresh'){pendRefresh();return;}
+  if(b.dataset.pa)pendAct(b.dataset.id,b.dataset.pa);
+});
 
 initAuth();
 })();
