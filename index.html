@@ -445,22 +445,16 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
   <!-- SPLITWISE -->
   <div id="page-splitwise" class="page">
     <div class="card">
-      <div class="shdr purple">Connect Splitwise</div>
-      <div style="font-size:13px;color:var(--muted);margin:10px 0">Paste your Splitwise API key once. It is saved only in this browser on this device. It is never written to the Google Sheet or to GitHub.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input type="password" id="sw-key" placeholder="Splitwise API key" autocomplete="off" style="flex:1;min-width:200px">
-        <button class="btn navy" id="sw-save-key">Save key</button>
-        <button class="btn danger" id="sw-remove-key">Remove</button>
+      <div class="shdr purple">Import from a Splitwise file</div>
+      <div style="font-size:13px;color:var(--muted);margin:10px 0">In Splitwise, open a group and export its expenses as a CSV file. Choose that file here. It is read in your browser only and is not uploaded anywhere.</div>
+      <input type="file" id="sw-file" accept=".csv,text/csv" style="padding:8px">
+      <div id="sw-opts" style="display:none;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+        <label style="font-size:13px;color:var(--muted)">Which column is you?</label>
+        <select id="sw-me" style="width:auto"></select>
+        <label style="font-size:13px;color:var(--muted)">Month</label>
+        <select id="sw-month" style="width:auto"></select>
       </div>
-      <div style="font-size:13px;color:var(--muted);margin:14px 0 8px">Relay address (needed because Splitwise blocks direct calls from web pages). Paste the address of your Cloudflare relay.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input type="url" id="sw-relay" placeholder="https://your-relay.your-name.workers.dev" autocomplete="off" style="flex:1;min-width:200px">
-        <button class="btn navy" id="sw-save-relay">Save address</button>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
-        <button class="btn navy" id="sw-sync">Sync this month</button>
-        <span id="sw-msg" style="font-size:13px;color:var(--muted)"></span>
-      </div>
+      <div id="sw-msg" style="font-size:13px;color:var(--muted);margin-top:10px"></div>
       <div id="sw-results" style="margin-top:12px"></div>
     </div>
     <div class="card">
@@ -1253,61 +1247,73 @@ function renderSwHistory(){
     `<div style="display:flex;justify-content:space-between;padding:12px 0 0;font-weight:bold;font-size:15px;border-top:.5px solid var(--brd);margin-top:6px"><span>Total</span><span style="color:var(--purt)">${cad(total)}</span></div>`;
 }
 
-// ── SPLITWISE SYNC ──
-const SW_KEY_LS='money_compass_sw_key';
-const SW_RELAY_LS='money_compass_sw_relay';
-function swRelay(){try{return(localStorage.getItem(SW_RELAY_LS)||'').replace(/\/+$/,'');}catch(e){return'';}}
-let swPending=[];
+// ── SPLITWISE FILE IMPORT ──
+const SW_ME_LS='money_compass_sw_me';
+let swHead=[],swData=[],swPending=[];
 function swEsc(t){const d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
-function swGetKey(){try{return localStorage.getItem(SW_KEY_LS)||'';}catch(e){return'';}}
 function swMsg(t,bad){const el=g('sw-msg');el.textContent=t;el.style.color=bad?'var(--pt)':'var(--muted)';}
-async function swCall(path){
-  const key=swGetKey();
-  if(!key)throw new Error('NOKEY');
-  const base=swRelay();
-  if(!base)throw new Error('NORELAY');
-  let r;
-  try{r=await fetch(base+'/api/v3.0'+path,{headers:{Authorization:'Bearer '+key}});}
-  catch(e){throw new Error('BLOCKED');}
-  if(r.status===401||r.status===403)throw new Error('BADKEY');
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  return r.json();
-}
-async function swSync(){
-  g('sw-results').innerHTML='';swPending=[];
-  swMsg('Contacting Splitwise…');
-  try{
-    const me=(await swCall('/get_current_user')).user.id;
-    const first=curM()+'-01';
-    const data=await swCall('/get_expenses?limit=200&dated_after='+first);
-    const have=new Set(S.tx.map(t=>(t.notes||'').match(/\[sw:(\d+)\]/)).filter(Boolean).map(m=>m[1]));
-    (data.expenses||[]).forEach(e=>{
-      if(e.deleted_at||e.payment)return;
-      const mine=(e.users||[]).find(u=>u.user_id===me||(u.user&&u.user.id===me));
-      const share=mine?parseFloat(mine.owed_share):0;
-      if(!(share>0))return;
-      if(have.has(String(e.id)))return;
-      swPending.push({id:e.id,date:(e.date||'').slice(0,10)||today(),desc:e.description||'Splitwise expense',amount:share,cur:e.currency_code||'CAD'});
-    });
-    swRenderPending();
-  }catch(err){
-    if(err.message==='NOKEY')swMsg('Save your API key first.',true);
-    else if(err.message==='NORELAY')swMsg('Save your relay address first.',true);
-    else if(err.message==='BADKEY')swMsg('Splitwise rejected the key. Check it and save it again.',true);
-    else if(err.message==='BLOCKED')swMsg('Could not reach the relay. Check the address, and that the relay is deployed.',true);
-    else swMsg('Splitwise error: '+err.message,true);
+function swParseCSV(text){
+  text=text.replace(/^\uFEFF/,'');
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(f);f='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);f='';rows.push(row);row=[];}
+    else f+=c;
   }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows.filter(r=>r.some(x=>x.trim()!==''));
 }
-function swRenderPending(){
+function swLoad(text){
+  const rows=swParseCSV(text);
+  const hi=rows.findIndex(r=>r.map(x=>x.trim().toLowerCase()).includes('date')&&r.map(x=>x.trim().toLowerCase()).includes('cost'));
+  if(hi<0){swMsg('This does not look like a Splitwise export (no Date and Cost columns found).',true);return;}
+  swHead=rows[hi].map(x=>x.trim());
+  swData=rows.slice(hi+1);
+  const cur=swHead.findIndex(h=>h.toLowerCase()==='currency');
+  const people=swHead.slice(cur+1).filter(h=>h);
+  if(!people.length){swMsg('No person columns found in this file.',true);return;}
+  let saved='';try{saved=localStorage.getItem(SW_ME_LS)||'';}catch(e){}
+  g('sw-me').innerHTML=people.map(p=>`<option${p===saved?' selected':''}>${swEsc(p)}</option>`).join('');
+  const di=swHead.findIndex(h=>h.toLowerCase()==='date');
+  const months=[...new Set(swData.map(r=>(r[di]||'').slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)))].sort().reverse();
+  g('sw-month').innerHTML=months.map(m=>`<option>${m}</option>`).join('');
+  const cm=curM();if(months.includes(cm))g('sw-month').value=cm;
+  g('sw-opts').style.display='flex';
+  swRender();
+}
+function swRender(){
+  const col=n=>swHead.findIndex(h=>h.toLowerCase()===n);
+  const di=col('date'),ni=col('description'),ci=col('category'),ki=col('cost'),ri=col('currency');
+  const me=g('sw-me').value,mi=swHead.indexOf(me),month=g('sw-month').value;
+  try{localStorage.setItem(SW_ME_LS,me);}catch(e){}
+  const have=new Set(S.tx.map(t=>(t.notes||'').match(/\[swf:([^\]]+)\]/)).filter(Boolean).map(m=>m[1]));
+  swPending=[];
+  swData.forEach(r=>{
+    const date=(r[di]||'').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.slice(0,7)!==month)return;
+    const desc=(r[ni]||'').trim(),cat=(r[ci]||'').trim();
+    if(/payment/i.test(cat)||/total balance/i.test(desc))return;
+    const cost=parseFloat(r[ki]),net=parseFloat(r[mi]);
+    if(isNaN(cost)||isNaN(net))return;
+    const owed=Math.round((net<0?-net:cost-net)*100)/100;
+    if(!(owed>0))return;
+    const tag=date+'|'+desc+'|'+cost.toFixed(2);
+    if(have.has(tag))return;
+    swPending.push({tag,date,desc,amount:owed,cost,cur:(r[ri]||'').trim()});
+  });
   const el=g('sw-results');
-  if(!swPending.length){el.innerHTML='';swMsg('Nothing new to add for this month.');return;}
-  swMsg(swPending.length+' expense(s) found. Untick any you do not want, pick a category, then add.');
+  if(!swPending.length){el.innerHTML='';swMsg('Nothing new to add for '+month+'.');return;}
+  swMsg(swPending.length+' expense(s) found for '+month+'. Untick any you do not want, pick a category, then add.');
   const opts=S.cats.exp.map(c=>`<option>${swEsc(c)}</option>`).join('');
   el.innerHTML=swPending.map((p,i)=>`<div class="txrow" style="gap:10px;flex-wrap:wrap">
     <input type="checkbox" class="sw-chk" data-i="${i}" checked style="width:auto">
-    <div style="flex:1;min-width:140px"><div style="font-weight:bold;font-size:14px">${swEsc(p.desc)}</div><div style="font-size:12px;color:var(--muted)">${swEsc(p.date)}${p.cur!=='CAD'?' · '+swEsc(p.cur)+' (not converted)':''}</div></div>
+    <div style="flex:1;min-width:140px"><div style="font-weight:bold;font-size:14px">${swEsc(p.desc)}</div><div style="font-size:12px;color:var(--muted)">${swEsc(p.date)} · total ${p.cost.toFixed(2)}${p.cur&&p.cur!=='CAD'?' '+swEsc(p.cur)+' (not converted)':''}</div></div>
     <div style="font-weight:bold">${cad(p.amount)}</div>
     <select class="sw-cat" data-i="${i}" style="width:auto">${opts}</select></div>`).join('')+
+    '<div style="font-size:12px;color:var(--muted);margin-top:8px">Your share is worked out from the file: if your column is negative that is what you owe; if positive it is the total minus that amount. Check any expense that more than one person paid for.</div>'+
     '<div style="margin-top:12px"><button class="btn navy" id="sw-add">Add selected</button></div>';
   g('sw-add').addEventListener('click',swAddSelected);
 }
@@ -1316,26 +1322,21 @@ function swAddSelected(){
   document.querySelectorAll('.sw-chk').forEach(ch=>{
     if(!ch.checked)return;
     const i=+ch.dataset.i,p=swPending[i],cat=document.querySelector('.sw-cat[data-i="'+i+'"]').value;
-    S.tx.unshift({id:Date.now()+i+Math.random(),date:p.date,amount:p.amount,cat:cat,type:'Splitwise',notes:p.desc+' [sw:'+p.id+']'});
+    S.tx.unshift({id:Date.now()+i+Math.random(),date:p.date,amount:p.amount,cat:cat,type:'Splitwise',notes:p.desc+' [swf:'+p.tag+']'});
     n++;
   });
   scheduleSave();swPending=[];g('sw-results').innerHTML='';
   swMsg(n+' expense(s) added.');renderSwHistory();
 }
-g('sw-save-key').addEventListener('click',()=>{
-  const v=g('sw-key').value.trim();
-  if(!v){swMsg('Paste your key first.',true);return;}
-  try{localStorage.setItem(SW_KEY_LS,v);g('sw-key').value='';swMsg('Key saved on this device.');}catch(e){swMsg('Could not save the key in this browser.',true);}
+g('sw-file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>swLoad(String(rd.result));
+  rd.onerror=()=>swMsg('Could not read that file.',true);
+  rd.readAsText(f);
 });
-g('sw-remove-key').addEventListener('click',()=>{try{localStorage.removeItem(SW_KEY_LS);}catch(e){}g('sw-key').value='';swMsg('Key removed from this device.');});
-g('sw-save-relay').addEventListener('click',()=>{
-  const v=g('sw-relay').value.trim();
-  if(!/^https:\/\/[^\s]+$/.test(v)){swMsg('Paste the full https:// address of your relay.',true);return;}
-  try{localStorage.setItem(SW_RELAY_LS,v);swMsg('Relay address saved.');}catch(e){swMsg('Could not save the address in this browser.',true);}
-});
-g('sw-sync').addEventListener('click',swSync);
-if(swRelay())g('sw-relay').value=swRelay();
-if(swGetKey())swMsg('A key is saved on this device.');
+g('sw-me').addEventListener('change',swRender);
+g('sw-month').addEventListener('change',swRender);
 
 initAuth();
 })();
