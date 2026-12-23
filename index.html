@@ -452,6 +452,11 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
         <button class="btn navy" id="sw-save-key">Save key</button>
         <button class="btn danger" id="sw-remove-key">Remove</button>
       </div>
+      <div style="font-size:13px;color:var(--muted);margin:14px 0 8px">Relay address (needed because Splitwise blocks direct calls from web pages). Paste the address of your Cloudflare relay.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="url" id="sw-relay" placeholder="https://your-relay.your-name.workers.dev" autocomplete="off" style="flex:1;min-width:200px">
+        <button class="btn navy" id="sw-save-relay">Save address</button>
+      </div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
         <button class="btn navy" id="sw-sync">Sync this month</button>
         <span id="sw-msg" style="font-size:13px;color:var(--muted)"></span>
@@ -1250,7 +1255,8 @@ function renderSwHistory(){
 
 // ── SPLITWISE SYNC ──
 const SW_KEY_LS='money_compass_sw_key';
-const SW_API='https://secure.splitwise.com/api/v3.0';
+const SW_RELAY_LS='money_compass_sw_relay';
+function swRelay(){try{return(localStorage.getItem(SW_RELAY_LS)||'').replace(/\/+$/,'');}catch(e){return'';}}
 let swPending=[];
 function swEsc(t){const d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
 function swGetKey(){try{return localStorage.getItem(SW_KEY_LS)||'';}catch(e){return'';}}
@@ -1258,8 +1264,10 @@ function swMsg(t,bad){const el=g('sw-msg');el.textContent=t;el.style.color=bad?'
 async function swCall(path){
   const key=swGetKey();
   if(!key)throw new Error('NOKEY');
+  const base=swRelay();
+  if(!base)throw new Error('NORELAY');
   let r;
-  try{r=await fetch(SW_API+path,{headers:{Authorization:'Bearer '+key}});}
+  try{r=await fetch(base+'/api/v3.0'+path,{headers:{Authorization:'Bearer '+key}});}
   catch(e){throw new Error('BLOCKED');}
   if(r.status===401||r.status===403)throw new Error('BADKEY');
   if(!r.ok)throw new Error('HTTP '+r.status);
@@ -1284,8 +1292,9 @@ async function swSync(){
     swRenderPending();
   }catch(err){
     if(err.message==='NOKEY')swMsg('Save your API key first.',true);
+    else if(err.message==='NORELAY')swMsg('Save your relay address first.',true);
     else if(err.message==='BADKEY')swMsg('Splitwise rejected the key. Check it and save it again.',true);
-    else if(err.message==='BLOCKED')swMsg('The browser could not reach Splitwise. Either you are offline or Splitwise does not allow direct calls from a web page.',true);
+    else if(err.message==='BLOCKED')swMsg('Could not reach the relay. Check the address, and that the relay is deployed.',true);
     else swMsg('Splitwise error: '+err.message,true);
   }
 }
@@ -1319,7 +1328,13 @@ g('sw-save-key').addEventListener('click',()=>{
   try{localStorage.setItem(SW_KEY_LS,v);g('sw-key').value='';swMsg('Key saved on this device.');}catch(e){swMsg('Could not save the key in this browser.',true);}
 });
 g('sw-remove-key').addEventListener('click',()=>{try{localStorage.removeItem(SW_KEY_LS);}catch(e){}g('sw-key').value='';swMsg('Key removed from this device.');});
+g('sw-save-relay').addEventListener('click',()=>{
+  const v=g('sw-relay').value.trim();
+  if(!/^https:\/\/[^\s]+$/.test(v)){swMsg('Paste the full https:// address of your relay.',true);return;}
+  try{localStorage.setItem(SW_RELAY_LS,v);swMsg('Relay address saved.');}catch(e){swMsg('Could not save the address in this browser.',true);}
+});
 g('sw-sync').addEventListener('click',swSync);
+if(swRelay())g('sw-relay').value=swRelay();
 if(swGetKey())swMsg('A key is saved on this device.');
 
 initAuth();
