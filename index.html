@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#001427">
-<title>Budget Dashboard</title>
+<title>Money Compass</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -231,7 +231,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 <div id="login-screen">
   <div class="login-card">
     <div class="login-logo">💰</div>
-    <div class="login-title">Budget Dashboard</div>
+    <div class="login-title">Money Compass</div>
     <div class="login-tagline">Your personal financial co-pilot.<br>Simple, smart, synced to Google Sheets.</div>
     <div class="login-features">
       <div class="login-feat"><span>📊</span> Monthly overview</div>
@@ -250,7 +250,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 <!-- APP -->
 <div id="app-screen">
   <div class="topbar">
-    <div><div class="t1">Budget Dashboard</div><div class="t2">Personal finance · CAD</div></div>
+    <div><div class="t1">Money Compass</div><div class="t2">Personal finance · CAD</div></div>
     <div class="topbar-right">
       <span class="sync-status syncing" id="sync-status">⬤ Connecting...</span>
       <span class="pbadge" id="top-period"></span>
@@ -444,6 +444,20 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 
   <!-- SPLITWISE -->
   <div id="page-splitwise" class="page">
+    <div class="card">
+      <div class="shdr purple">Connect Splitwise</div>
+      <div style="font-size:13px;color:var(--muted);margin:10px 0">Paste your Splitwise API key once. It is saved only in this browser on this device. It is never written to the Google Sheet or to GitHub.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="password" id="sw-key" placeholder="Splitwise API key" autocomplete="off" style="flex:1;min-width:200px">
+        <button class="btn navy" id="sw-save-key">Save key</button>
+        <button class="btn danger" id="sw-remove-key">Remove</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+        <button class="btn navy" id="sw-sync">Sync this month</button>
+        <span id="sw-msg" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+      <div id="sw-results" style="margin-top:12px"></div>
+    </div>
     <div class="card">
       <div class="shdr purple">How Splitwise works here</div>
       <div style="display:grid;gap:10px;margin-top:10px">
@@ -1233,6 +1247,80 @@ function renderSwHistory(){
   el.innerHTML=sw.map(t=>`<div class="txrow"><div><div style="font-size:15px;font-weight:bold">${t.cat}${t.notes?' — '+t.notes:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">${t.date}</div></div><span style="color:var(--purt);font-weight:bold;font-size:16px">-${cad(t.amount)}</span></div>`).join('')+
     `<div style="display:flex;justify-content:space-between;padding:12px 0 0;font-weight:bold;font-size:15px;border-top:.5px solid var(--brd);margin-top:6px"><span>Total</span><span style="color:var(--purt)">${cad(total)}</span></div>`;
 }
+
+// ── SPLITWISE SYNC ──
+const SW_KEY_LS='money_compass_sw_key';
+const SW_API='https://secure.splitwise.com/api/v3.0';
+let swPending=[];
+function swEsc(t){const d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
+function swGetKey(){try{return localStorage.getItem(SW_KEY_LS)||'';}catch(e){return'';}}
+function swMsg(t,bad){const el=g('sw-msg');el.textContent=t;el.style.color=bad?'var(--pt)':'var(--muted)';}
+async function swCall(path){
+  const key=swGetKey();
+  if(!key)throw new Error('NOKEY');
+  let r;
+  try{r=await fetch(SW_API+path,{headers:{Authorization:'Bearer '+key}});}
+  catch(e){throw new Error('BLOCKED');}
+  if(r.status===401||r.status===403)throw new Error('BADKEY');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+async function swSync(){
+  g('sw-results').innerHTML='';swPending=[];
+  swMsg('Contacting Splitwise…');
+  try{
+    const me=(await swCall('/get_current_user')).user.id;
+    const first=curM()+'-01';
+    const data=await swCall('/get_expenses?limit=200&dated_after='+first);
+    const have=new Set(S.tx.map(t=>(t.notes||'').match(/\[sw:(\d+)\]/)).filter(Boolean).map(m=>m[1]));
+    (data.expenses||[]).forEach(e=>{
+      if(e.deleted_at||e.payment)return;
+      const mine=(e.users||[]).find(u=>u.user_id===me||(u.user&&u.user.id===me));
+      const share=mine?parseFloat(mine.owed_share):0;
+      if(!(share>0))return;
+      if(have.has(String(e.id)))return;
+      swPending.push({id:e.id,date:(e.date||'').slice(0,10)||today(),desc:e.description||'Splitwise expense',amount:share,cur:e.currency_code||'CAD'});
+    });
+    swRenderPending();
+  }catch(err){
+    if(err.message==='NOKEY')swMsg('Save your API key first.',true);
+    else if(err.message==='BADKEY')swMsg('Splitwise rejected the key. Check it and save it again.',true);
+    else if(err.message==='BLOCKED')swMsg('The browser could not reach Splitwise. Either you are offline or Splitwise does not allow direct calls from a web page.',true);
+    else swMsg('Splitwise error: '+err.message,true);
+  }
+}
+function swRenderPending(){
+  const el=g('sw-results');
+  if(!swPending.length){el.innerHTML='';swMsg('Nothing new to add for this month.');return;}
+  swMsg(swPending.length+' expense(s) found. Untick any you do not want, pick a category, then add.');
+  const opts=S.cats.exp.map(c=>`<option>${swEsc(c)}</option>`).join('');
+  el.innerHTML=swPending.map((p,i)=>`<div class="txrow" style="gap:10px;flex-wrap:wrap">
+    <input type="checkbox" class="sw-chk" data-i="${i}" checked style="width:auto">
+    <div style="flex:1;min-width:140px"><div style="font-weight:bold;font-size:14px">${swEsc(p.desc)}</div><div style="font-size:12px;color:var(--muted)">${swEsc(p.date)}${p.cur!=='CAD'?' · '+swEsc(p.cur)+' (not converted)':''}</div></div>
+    <div style="font-weight:bold">${cad(p.amount)}</div>
+    <select class="sw-cat" data-i="${i}" style="width:auto">${opts}</select></div>`).join('')+
+    '<div style="margin-top:12px"><button class="btn navy" id="sw-add">Add selected</button></div>';
+  g('sw-add').addEventListener('click',swAddSelected);
+}
+function swAddSelected(){
+  let n=0;
+  document.querySelectorAll('.sw-chk').forEach(ch=>{
+    if(!ch.checked)return;
+    const i=+ch.dataset.i,p=swPending[i],cat=document.querySelector('.sw-cat[data-i="'+i+'"]').value;
+    S.tx.unshift({id:Date.now()+i+Math.random(),date:p.date,amount:p.amount,cat:cat,type:'Splitwise',notes:p.desc+' [sw:'+p.id+']'});
+    n++;
+  });
+  scheduleSave();swPending=[];g('sw-results').innerHTML='';
+  swMsg(n+' expense(s) added.');renderSwHistory();
+}
+g('sw-save-key').addEventListener('click',()=>{
+  const v=g('sw-key').value.trim();
+  if(!v){swMsg('Paste your key first.',true);return;}
+  try{localStorage.setItem(SW_KEY_LS,v);g('sw-key').value='';swMsg('Key saved on this device.');}catch(e){swMsg('Could not save the key in this browser.',true);}
+});
+g('sw-remove-key').addEventListener('click',()=>{try{localStorage.removeItem(SW_KEY_LS);}catch(e){}g('sw-key').value='';swMsg('Key removed from this device.');});
+g('sw-sync').addEventListener('click',swSync);
+if(swGetKey())swMsg('A key is saved on this device.');
 
 initAuth();
 })();
