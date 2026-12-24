@@ -175,8 +175,8 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 .goal-paid-check.unpaid{color:var(--muted);border-color:var(--brd);background:var(--surf)}
 
 /* RECURRING MANAGEMENT PAGE */
-.rec-card{background:var(--card);border:0.5px solid var(--brd);border-radius:16px;padding:1.1rem 1.25rem;position:relative;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
-.rec-card-actions{display:flex;gap:6px;margin-top:10px}
+.rec-card{min-width:0;background:var(--card);border:0.5px solid var(--brd);border-radius:16px;padding:1.1rem 1.25rem;position:relative;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.rec-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .rec-card-actions .btn{white-space:nowrap}
 
 @media(max-width:760px){
@@ -236,6 +236,20 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 .hero-sub{font-size:13px;color:#C9B9D6}
 .setup-h{font-size:18px;font-weight:bold;margin:1.25rem 0 .75rem;color:var(--txt)}
 @media(max-width:760px){.cat-grid3{grid-template-columns:1fr !important}.log-meta{grid-template-columns:1fr}.log-left .cat-buttons-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-val{font-size:32px}}
+
+.plan-hero{background:var(--navy);border-radius:14px;padding:14px 16px;color:#fff;margin-bottom:12px}
+.plan-hero .k{font-size:13px;color:#C9B9D6}.plan-hero .v{font-size:28px;font-weight:bold;color:var(--gold)}
+.plan-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--brd);font-size:14px}
+.plan-row:last-of-type{border-bottom:none}
+.plan-row .nm{display:flex;align-items:center;gap:8px;min-width:0}
+.plan-row input{width:110px;text-align:right}
+.plan-done{color:var(--gt);font-weight:bold;font-size:13px}
+.plan-tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;margin-top:4px;border-top:1px solid var(--brd)}
+.plan-tot .big{font-size:22px;font-weight:bold;color:var(--green)}
+.plan-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.lo-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
+.lo-chip{border:1.5px solid var(--ibrd);border-radius:12px;padding:10px 12px;font-size:13px;background:var(--card);color:var(--txt);cursor:pointer;font-family:inherit;text-align:center}
+.lo-chip:hover{border-color:var(--green);background:var(--gbg)}
 </style>
 </head>
 <body>
@@ -277,11 +291,11 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 
   <div class="nav" id="main-nav">
     <button class="navbtn active" data-page="log">Quick log</button>
-    <button class="navbtn" data-page="pending">To confirm <span id="pend-count" style="display:none;background:var(--pink);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:4px"></span></button>
-    <button class="navbtn" data-page="setup">Setup</button>
-    <button class="navbtn" data-page="overview">Overview</button>
-    <button class="navbtn" data-page="goals">Goals &amp; Savings</button>
+    <button class="navbtn" data-page="pending">Inbox <span id="pend-count" style="display:none;background:var(--pink);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:4px"></span></button>
     <button class="navbtn" data-page="splitwise">Splitwise</button>
+    <button class="navbtn" data-page="goals">Goals &amp; Savings</button>
+    <button class="navbtn" data-page="overview">Overview</button>
+    <button class="navbtn" data-page="setup">Setup</button>
   </div>
 
   <!-- QUICK LOG -->
@@ -317,10 +331,13 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
         <div class="card" style="margin:0;flex:1">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
             <div style="font-size:16px;font-weight:bold">Recent transactions</div>
-            <select id="tx-filter" style="width:auto;font-size:12px;padding:4px 8px;border-radius:8px">
-              <option value="all">All</option><option value="Income">Income</option>
+            <span style="display:flex;gap:6px">
+            <select id="tx-month" aria-label="Month" style="width:auto;font-size:12px;padding:4px 8px;border-radius:8px"><option value="all">All months</option></select>
+            <select id="tx-filter" aria-label="Type" style="width:auto;font-size:12px;padding:4px 8px;border-radius:8px">
+              <option value="all">All types</option><option value="Income">Income</option>
               <option value="Expense">Expenses</option><option value="Savings">Savings</option><option value="Splitwise">Splitwise</option>
             </select>
+            </span>
           </div>
           <div class="log-tx-list" id="tx-list"></div>
         </div>
@@ -351,6 +368,8 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 
   <!-- GOALS & SAVINGS (merged) -->
   <div id="page-goals" class="page">
+    <div id="leftover-card" class="card" style="display:none"></div>
+    <div id="plan-card" class="card"></div>
     <!-- Allocate pool bar -->
     <div class="alloc-pool-bar">
       <div>
@@ -437,7 +456,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
   <!-- TO CONFIRM (Apple Wallet payments) -->
   <div id="page-pending" class="page">
     <div class="card">
-      <div class="shdr purple">To confirm</div>
+      <div class="shdr purple">Inbox · payments to confirm</div>
       <div style="font-size:13px;color:var(--muted);margin:10px 0">Card payments from Apple Wallet land here. Say what each one is.</div>
       <div id="pend-msg" style="font-size:13px;color:var(--pt);margin-bottom:8px"></div>
       <div id="pend-list"></div>
@@ -463,7 +482,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-size:14px;color:var(--txt)">
           <input type="checkbox" id="rec-offset" style="width:auto;cursor:pointer">
-          Count toward <strong>next month's</strong> budget (for rent paid end of month)
+          Offset: paid on the last day of the month before, so it counts toward the next month (like rent paid early)
         </label>
       </div>
       <div style="display:flex;gap:10px;align-items:center">
@@ -551,7 +570,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
     <div style="margin-bottom:1rem">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-size:14px;color:var(--txt)">
         <input type="checkbox" id="er-offset" style="width:auto;cursor:pointer">
-        Count toward next month's budget
+        Offset: paid on the last day of the month before, so it counts toward the next month
       </label>
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
@@ -601,6 +620,7 @@ let selCat=null,selType=null,activeTypeTab='Expense';
 function curM(){return new Date().toISOString().slice(0,7);}
 function today(){return new Date().toISOString().slice(0,10);}
 function mOf(d){return d?d.slice(0,7):'';}
+function tm(t){return t.bm||mOf(t.date);}
 function mLabel(m){const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleString('default',{month:'long',year:'numeric'});}
 function shiftM(m,n){const[y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function cad(n){return'CA$'+Math.abs(n).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -614,7 +634,7 @@ function loadLocal(){try{const s=localStorage.getItem(LOCAL_KEY);if(s)return JSO
 // Income offset: income from prev month counts toward this month
 function getOffsetIncome(displayMonth){
   const prevM=shiftM(displayMonth,-1);
-  return S.tx.filter(t=>mOf(t.date)===prevM&&t.type==='Income').reduce((s,t)=>s+t.amount,0);
+  return S.tx.filter(t=>tm(t)===prevM&&t.type==='Income').reduce((s,t)=>s+t.amount,0);
 }
 // Rent offset: recurring bills marked as offset count toward next month
 function getOffsetFixed(displayMonth){
@@ -625,7 +645,7 @@ function getOffsetFixed(displayMonth){
 function getBudgetForMonth(m){return S.budget[m]||{income:0,fixed:{},variable:{}};}
 function calcLeftParts(m){
   const inc=getOffsetIncome(m);
-  const txm=S.tx.filter(t=>mOf(t.date)===m);
+  const txm=S.tx.filter(t=>tm(t)===m);
   const spent=txm.filter(t=>t.type==='Expense'||t.type==='Splitwise').reduce((a,t)=>a+t.amount,0);
   const saved=txm.filter(t=>t.type==='Savings').reduce((a,t)=>a+t.amount,0);
   let upcoming=0;
@@ -698,7 +718,7 @@ async function ensureSheets(){
   const toAdd=Object.values(SH).filter(n=>!existing.includes(n));
   if(toAdd.length)await sheetsReq(`${BASE}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:toAdd.map(t=>({addSheet:{properties:{title:t}}}))})});
   const hdrs={
-    [SH.TX]:[['id','date','amount','cat','type','notes']],
+    [SH.TX]:[['id','date','amount','cat','type','notes','bm']],
     [SH.GOALS]:[['id','name','target','saved','contrib','icon','paidThisMonth']],
     [SH.BUDGET]:[['month','type','category','amount']],
     [SH.CATS]:[['type','category']],
@@ -714,11 +734,11 @@ async function ensureSheets(){
 async function loadFromSheets(){
   setStatus('syncing','⬤ Loading...');
   try{
-    const params=[SH.TX+'!A:F',SH.GOALS+'!A:G',SH.BUDGET+'!A:D',SH.CATS+'!A:B',SH.REC+'!A:G'].map(r=>'ranges='+encodeURIComponent(r)).join('&');
+    const params=[SH.TX+'!A:G',SH.GOALS+'!A:G',SH.BUDGET+'!A:D',SH.CATS+'!A:B',SH.REC+'!A:G'].map(r=>'ranges='+encodeURIComponent(r)).join('&');
     const data=await sheetsReq(`${BASE}/values:batchGet?${params}`);
     const rv=data.valueRanges||[];
     function pr(rows,keys){if(!rows||rows.length<2)return[];return rows.slice(1).filter(r=>r[0]).map(r=>{const o={};keys.forEach((k,i)=>{const v=r[i]!==undefined?r[i]:'';o[k]=isNaN(v)||v===''?v:Number(v);});return o;});}
-    S.tx=pr(rv[0]&&rv[0].values,['id','date','amount','cat','type','notes']);
+    S.tx=pr(rv[0]&&rv[0].values,['id','date','amount','cat','type','notes','bm']);
     S.goals=pr(rv[1]&&rv[1].values,['id','name','target','saved','contrib','icon','paidThisMonth']);
     S.budget={};
     ((rv[2]&&rv[2].values)||[]).slice(1).forEach(r=>{
@@ -736,7 +756,7 @@ async function loadFromSheets(){
       S.cats={inc:inc.length?inc:[...DEFAULT_CATS.inc],exp:exp.length?exp:[...DEFAULT_CATS.exp],sav:sav.length?sav:[...DEFAULT_CATS.sav]};
     }
     S.recurring=pr(rv[4]&&rv[4].values,['id','name','amount','cat','type','day','offset']);
-    S.tx.forEach(t=>{t.date=String(t.date);t.cat=String(t.cat);t.type=String(t.type);t.notes=String(t.notes||'');});
+    S.tx.forEach(t=>{t.date=String(t.date);t.cat=String(t.cat);t.type=String(t.type);t.notes=String(t.notes||'');t.bm=String(t.bm||'');});
     S.goals.forEach(g=>{g.name=String(g.name);g.icon=String(g.icon||'🎯');g.contrib=g.contrib||0;g.target=g.target||0;g.paidThisMonth=String(g.paidThisMonth||'')===curM();});
     S.recurring.forEach(r=>{r.name=String(r.name);r.cat=String(r.cat);r.type=String(r.type);r.offset=String(r.offset||'')==='true';});
     saveLocal();setStatus('synced','⬤ Synced');
@@ -749,7 +769,7 @@ async function saveToSheets(){
       await sheetsReq(`${BASE}/values/${encodeURIComponent(sh+'!A2:Z')}:clear`,{method:'POST',body:'{}'});
       if(rows.length)await sheetsReq(`${BASE}/values/${encodeURIComponent(sh+'!A2')}?valueInputOption=RAW`,{method:'PUT',body:JSON.stringify({range:sh+'!A2',majorDimension:'ROWS',values:rows.map(r=>hdrs.map(h=>r[h]!==undefined?r[h]:''))})});
     }
-    await cw(SH.TX,S.tx,['id','date','amount','cat','type','notes']);
+    await cw(SH.TX,S.tx,['id','date','amount','cat','type','notes','bm']);
     await cw(SH.GOALS,S.goals.map(g=>({...g,paidThisMonth:g.paidThisMonth?curM():''})),['id','name','target','saved','contrib','icon','paidThisMonth']);
     await cw(SH.REC,S.recurring.map(r=>({...r,offset:r.offset?'true':'false'})),['id','name','amount','cat','type','day','offset']);
     const budRows=[];
@@ -801,11 +821,18 @@ g('log-submit').addEventListener('click',function(){
   const date=g('log-date').value||today();
   const notes=g('log-note').value.trim();
   S.tx.unshift({id:Date.now(),date,amount:amt,cat:selCat,type:selType,notes});
+  if(selType==='Savings'){const gl=S.goals.find(x=>x.name===selCat);if(gl)gl.saved=(gl.saved||0)+amt;}
+  const wasIncome=selType==='Income';
   scheduleSave();
   g('log-amt').value='';g('log-note').value='';
   selCat=null;selType=null;
   document.querySelectorAll('.cat-btn-tile').forEach(b=>b.className='cat-btn-tile');
   updateLogBtn();fback('log-fb','Added!',true);renderTx();
+  if(wasIncome){
+    const fb=g('log-fb');fb.innerHTML='Paycheque added. <a href="#" id="plan-link" style="color:#fff;text-decoration:underline">Plan the month →</a>';
+    g('plan-link').addEventListener('click',function(e){e.preventDefault();document.querySelector('.navbtn[data-page="goals"]').click();});
+    setTimeout(()=>{if(fb.querySelector('#plan-link'))fb.textContent='';},10000);
+  }
 });
 
 // ── CAT TABS ──
@@ -827,9 +854,10 @@ function renderCatButtons(){
     if(t===activeTypeTab){if(t==='Expense')cls+=' active-exp';else if(t==='Income')cls+=' active-inc';else if(t==='Savings')cls+=' active-sav';else cls+=' active-sw';}
     btn.className=cls;
   });
-  let cats=activeTypeTab==='Expense'?S.cats.exp:activeTypeTab==='Income'?S.cats.inc:activeTypeTab==='Savings'?S.cats.sav:S.cats.exp;
+  let cats=activeTypeTab==='Expense'?S.cats.exp:activeTypeTab==='Income'?S.cats.inc:activeTypeTab==='Savings'?(S.goals.length?S.goals.map(x=>x.name):S.cats.sav):S.cats.exp;
   grid.innerHTML=cats.map(c=>{
-    const icon=CAT_ICONS[c]||'💰',t=activeTypeTab==='Splitwise'?'Splitwise':activeTypeTab;
+    const gl=activeTypeTab==='Savings'?S.goals.find(x=>x.name===c):null;
+    const icon=gl?gl.icon:(CAT_ICONS[c]||'💰'),t=activeTypeTab==='Splitwise'?'Splitwise':activeTypeTab;
     const isSel=selCat===c&&selType===t;
     const sc=isSel?(t==='Income'?'sel-inc':t==='Expense'?'sel-exp':t==='Savings'?'sel-sav':'sel-sw'):'';
     return`<div class="cat-btn-tile ${sc}" data-cat="${c}" data-type="${t}">
@@ -849,15 +877,21 @@ g('cat-type-tabs').addEventListener('click',function(e){
 
 // ── TX ──
 g('tx-filter').addEventListener('change',renderTx);
+g('tx-month').addEventListener('change',renderTx);
 function renderTx(){
-  const f=g('tx-filter').value,list=g('tx-list');if(!list)return;
-  const txs=S.tx.filter(t=>f==='all'||t.type===f);
+  const list=g('tx-list');if(!list)return;
+  const mSel=g('tx-month'),prevSel=mSel.value;
+  const months=[...new Set(S.tx.map(t=>mOf(t.date)).filter(Boolean))].sort().reverse();
+  mSel.innerHTML='<option value="all">All months</option>'+months.map(m=>`<option value="${m}">${mName(m)} ${m.slice(0,4)}</option>`).join('');
+  mSel.value=months.includes(prevSel)?prevSel:'all';
+  const f=g('tx-filter').value,mf=mSel.value;
+  const txs=S.tx.filter(t=>(f==='all'||t.type===f)&&(mf==='all'||mOf(t.date)===mf)).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.id-a.id));
   if(!txs.length){list.innerHTML='<div class="empty" style="padding:1rem 0;font-size:13px">No transactions yet.</div>';return;}
-  list.innerHTML=txs.slice(0,60).map(t=>`
+  list.innerHTML=txs.slice(0,400).map(t=>`
     <div class="txrow">
       <div>
         <div style="font-size:14px;font-weight:bold">${t.cat}${t.notes?` <span style="font-weight:normal;color:var(--muted)">— ${t.notes}</span>`:''}</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px">${t.date}&nbsp;<span class="bdg bdg-${t.type}">${t.type}</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${t.date}&nbsp;<span class="bdg bdg-${t.type}">${t.type}</span>${t.bm&&t.bm!==mOf(t.date)?' · counts for '+mName(t.bm):''}</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <span style="font-size:14px;font-weight:bold;color:${t.type==='Income'?'var(--gt)':t.type==='Savings'?'var(--bt)':'var(--pt)'}">${t.type==='Income'?'+':'-'}${cad(t.amount)}</span>
@@ -865,7 +899,9 @@ function renderTx(){
       </div>
     </div>`).join('');
   list.querySelectorAll('[data-del]').forEach(btn=>btn.addEventListener('click',function(){
-    S.tx=S.tx.filter(t=>t.id!==parseInt(this.dataset.del));scheduleSave();renderTx();
+    const id=Number(this.dataset.del),tx=S.tx.find(x=>x.id===id);
+    if(tx&&tx.type==='Savings'){const gl=S.goals.find(x=>x.name===tx.cat);if(gl)gl.saved=Math.max(0,(gl.saved||0)-tx.amount);}
+    S.tx=S.tx.filter(x=>x.id!==id);scheduleSave();renderTx();
   }));
 }
 
@@ -894,7 +930,7 @@ function renderRecBubbles(){
 function renderRecPage(){
   const el=g('rec-list');if(!el)return;
   if(!S.recurring.length){el.innerHTML='<div class="empty">No recurring bills yet.</div>';return;}
-  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px">
     ${S.recurring.map(rec=>`
       <div class="rec-card">
         <div style="font-size:16px;font-weight:bold;margin-bottom:4px">${rec.name}${rec.offset?' <span style="font-size:11px;color:var(--blue);background:var(--bbg);padding:2px 7px;border-radius:8px;font-weight:normal">offset</span>':''}</div>
@@ -909,9 +945,20 @@ function renderRecPage(){
   </div>`;
   el.querySelectorAll('[data-lognow]').forEach(btn=>btn.addEventListener('click',function(){
     const rec=S.recurring.find(r=>r.id===parseInt(this.dataset.lognow));if(!rec)return;
-    const date=today();
-    if(!confirm('Log '+rec.name+' — '+cad(rec.amount)+' on '+date+'?'))return;
-    S.tx.unshift({id:Date.now(),date:date,amount:rec.amount,cat:rec.cat,type:rec.type,notes:rec.name});
+    const pad=n=>String(n).padStart(2,'0');
+    const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+    let date=today(),bm='';
+    if(rec.offset){
+      const pm=shiftM(curM(),-1);
+      date=pm+'-'+pad(Math.min(rec.day||1,dim(pm)));bm=curM();
+    }else{
+      const due=curM()+'-'+pad(Math.min(rec.day||1,dim(curM())));
+      if(due<date)date=due;
+    }
+    const msg='Log '+rec.name+' — '+cad(rec.amount)+' on '+date+(bm?', counting toward '+mName(bm)+'?':'?');
+    if(!confirm(msg))return;
+    const tx={id:Date.now(),date:date,amount:rec.amount,cat:rec.cat,type:rec.type,notes:rec.name,bm:bm};
+    S.tx.unshift(tx);
     scheduleSave();renderTx();fback('rec-fb',rec.name+' logged!',true);
   }));
   el.querySelectorAll('[data-editrec]').forEach(btn=>btn.addEventListener('click',function(){
@@ -984,7 +1031,7 @@ g('btn-add-sav-cat').addEventListener('click',()=>addCat('sav','new-sav-cat','sa
 g('btn-prev').addEventListener('click',function(){ovM=shiftM(ovM,-1);renderOverview();});
 g('btn-next').addEventListener('click',function(){ovM=shiftM(ovM,1);renderOverview();});
 function renderOverview(){
-  const txm=S.tx.filter(t=>mOf(t.date)===ovM);
+  const txm=S.tx.filter(t=>tm(t)===ovM);
   const inc=getOffsetIncome(ovM);
   const exp=txm.filter(t=>t.type==='Expense'||t.type==='Splitwise').reduce((s,t)=>s+t.amount,0);
   const sav=txm.filter(t=>t.type==='Savings').reduce((s,t)=>s+t.amount,0);
@@ -1001,7 +1048,7 @@ function renderOverview(){
     <div class="met purple"><div class="lbl">Splitwise</div><div class="val">${cadk(sw)}</div></div>`;
   const lp=calcLeftParts(ovM);
   const neg=lp.left<0;
-  g('ov-hero').innerHTML=`<div class="hero"><div class="hero-lbl">Left this month</div><div class="hero-val" style="color:${neg?'#F4A6C8':'var(--gold)'}">${neg?'−':''}${cad(lp.left)}</div><div class="hero-sub">${lp.inc>0?cad(lp.inc)+' income (last month\'s pay)':'No income logged last month yet'} − ${cad(lp.spent)} spent${lp.saved?' − '+cad(lp.saved)+' saved':''}${lp.upcoming?' − '+cad(lp.upcoming)+' bills still to come':''}</div></div>`;
+  g('ov-hero').innerHTML=`<div class="hero"><div class="hero-lbl">Left this month</div><div class="hero-val" style="color:${neg?'#F4A6C8':'var(--gold)'}">${neg?'−':''}${cad(lp.left)}</div><div class="hero-sub" style="color:#fff;font-size:16px;margin-bottom:4px">${(ovM===curM()&&lp.left>0)?(()=>{const n=new Date();const dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();const d=dim-n.getDate()+1;return '≈ CA$'+Math.round(lp.left/d)+' a day for the next '+d+' day'+(d>1?'s':'');})():''}</div><div class="hero-sub">${lp.inc>0?cad(lp.inc)+' income (last month\'s pay)':'No income logged last month yet'} − ${cad(lp.spent)} spent${lp.saved?' − '+cad(lp.saved)+' saved':''}${lp.upcoming?' − '+cad(lp.upcoming)+' bills still to come':''}</div></div>`;
   drawExpPie(txm);drawSavPie(txm);renderOverUnder(txm);
   const ins=[];
   const sRate=inc>0?sav/inc:0;
@@ -1031,7 +1078,7 @@ function renderOverUnder(txm){
   const panel=g('ou-panel');
   const prevM=shiftM(ovM,-1);
   const sumBy=list=>{const o={};list.filter(t=>t.type==='Expense'||t.type==='Splitwise').forEach(t=>{o[t.cat]=(o[t.cat]||0)+t.amount;});return o;};
-  const cur=sumBy(txm),prev=sumBy(S.tx.filter(t=>mOf(t.date)===prevM));
+  const cur=sumBy(txm),prev=sumBy(S.tx.filter(t=>tm(t)===prevM));
   const cats=[...new Set([...Object.keys(cur),...Object.keys(prev)])];
   const rows=cats.map(c=>({cat:c,now:cur[c]||0,before:prev[c]||0})).map(r=>({...r,diff:r.now-r.before})).filter(r=>Math.abs(r.diff)>=1);
   if(!rows.length||!Object.keys(prev).length){panel.innerHTML='<div class="empty" style="padding:0.5rem 0">Once you have two months of transactions, this shows where spending went up or down.</div>';return;}
@@ -1045,7 +1092,93 @@ function renderOverUnder(txm){
 }
 
 // ── GOALS & SAVINGS (merged) ──
+
+function lastDay(m){const p=m.split('-').map(Number);return m+'-'+String(new Date(p[0],p[1],0).getDate()).padStart(2,'0');}
+function mName(m){return new Date(m+'-02T12:00:00').toLocaleString('en-CA',{month:'long'});}
+function planMonth(){
+  const inc=S.tx.filter(t=>t.type==='Income').map(t=>mOf(t.date)).sort();
+  if(!inc.length)return curM();
+  let pm=shiftM(inc[inc.length-1],1);
+  if(pm<curM())pm=curM();
+  if(pm>shiftM(curM(),1))pm=curM();
+  return pm;
+}
+function planLogged(goal,pm){
+  return S.tx.filter(t=>t.type==='Savings'&&t.cat===goal.name&&String(t.notes||'').indexOf('Monthly plan '+pm)===0).reduce((a,t)=>a+t.amount,0);
+}
+function renderPlan(){
+  const el=g('plan-card');if(!el)return;
+  const pm=planMonth(),mn=mName(pm);
+  const pool=getOffsetIncome(pm);
+  const bills=S.recurring.filter(r=>r.type==='Expense').reduce((a,r)=>a+r.amount,0);
+  const active=S.goals.filter(x=>x.contrib>0&&!(x.target>0&&x.saved>=x.target));
+  const full=S.goals.filter(x=>x.contrib>0&&x.target>0&&x.saved>=x.target).map(x=>x.name);
+  const rows=active.map(x=>{
+    const done=planLogged(x,pm);
+    return`<div class="plan-row"><div class="nm"><span style="font-size:20px">${x.icon}</span><span style="font-weight:bold">${swEsc(x.name)}</span></div>`+
+      (done>0?`<span class="plan-done">✓ ${cad(done)} saved</span>`:`<input type="number" min="0" step="0.01" value="${x.contrib}" data-plan="${x.id}" aria-label="Monthly amount for ${swEsc(x.name)}">`)+`</div>`;
+  }).join('');
+  let goalsTot=0,pending=0;
+  active.forEach(x=>{const d=planLogged(x,pm);if(d>0)goalsTot+=d;else{goalsTot+=x.contrib;pending+=x.contrib;}});
+  const spend=pool-bills-goalsTot;
+  const days=new Date(+pm.slice(0,4),+pm.slice(5,7),0).getDate();
+  const allDone=active.length>0&&pending===0;
+  el.innerHTML=`<div class="plan-hero"><div class="k">${pool>0?'Last month\'s pay':'No paycheque logged last month yet'}</div><div class="v">${cad(pool)}</div><div class="k">Plan for ${mn}</div></div>
+    <div class="plan-row"><span>Recurring bills <span style="color:var(--muted);font-size:12px">· ${S.recurring.filter(r=>r.type==='Expense').length} bills, set aside</span></span><span>− ${cad(bills)}</span></div>
+    ${active.length?rows:'<div class="empty" style="padding:.75rem 0">Add a monthly amount to a goal (✏️ on the goal card) and it shows up here.</div>'}
+    <div class="plan-tot"><span style="font-weight:bold">To spend in ${mn}</span><span class="big" style="${spend<0?'color:var(--pt)':''}">${spend<0?'−':''}${cad(spend)}</span></div>
+    <div style="text-align:right;font-size:12px;color:var(--muted)">${spend>0?'about CA$'+Math.round(spend/days)+' a day':''}</div>
+    <div class="plan-actions"><span style="font-size:12px;color:var(--muted)">${full.length?swEsc(full.join(', '))+' fully saved, skipped. ':''}Change an amount any time.</span>
+      <span style="display:flex;align-items:center;gap:10px"><span id="plan-fb" style="font-size:13px"></span>${allDone?'<span class="plan-done">✓ Plan confirmed for '+mn+'</span>':(pending>0?'<button class="btn navy" id="btn-confirm-plan">Confirm plan</button>':'')}</span></div>`;
+  el.querySelectorAll('[data-plan]').forEach(inp=>inp.addEventListener('change',function(){
+    const goal=S.goals.find(x=>x.id===Number(this.dataset.plan));if(!goal)return;
+    goal.contrib=Math.max(0,parseFloat(this.value)||0);scheduleSave();renderPlan();renderGoals();
+  }));
+  const cb=g('btn-confirm-plan');
+  if(cb)cb.addEventListener('click',function(){
+    const date=pm>curM()?pm+'-01':today();
+    const todo=active.filter(x=>planLogged(x,pm)===0&&x.contrib>0);
+    if(!todo.length)return;
+    const total=todo.reduce((a,x)=>a+x.contrib,0);
+    if(!confirm('Save '+cad(total)+' across '+todo.length+' goal'+(todo.length>1?'s':'')+' for '+mn+'?'))return;
+    todo.forEach((x,i)=>{
+      S.tx.unshift({id:Date.now()+i,date:date,amount:x.contrib,cat:x.name,type:'Savings',notes:'Monthly plan '+pm});
+      x.saved=(x.saved||0)+x.contrib;
+    });
+    scheduleSave();renderPlan();renderGoals();renderGoalsPage_pool();
+    fback('plan-fb','Done!',true);
+  });
+}
+function renderGoalsPage_pool(){
+  allocPool=Math.max(0,calcRemaining(curM()));
+  const pv=g('alloc-pool-val');if(pv)pv.textContent=cad(allocPool);
+}
+function renderLeftover(){
+  const el=g('leftover-card');if(!el)return;
+  const pm=shiftM(curM(),-1);
+  let handled=false;try{handled=!!localStorage.getItem('mc_leftover_'+pm);}catch(e){}
+  const lp=calcLeftParts(pm);
+  if(handled||lp.inc<=0||lp.left<1){el.style.display='none';return;}
+  const opts=S.goals.filter(x=>!(x.target>0&&x.saved>=x.target));
+  el.style.display='block';
+  el.innerHTML=`<div style="font-size:13px;color:var(--muted)">${mName(pm)} is over</div>
+    <div style="font-size:22px;font-weight:bold;margin:2px 0">${cad(lp.left)} left over</div>
+    <div style="font-size:13px;color:var(--muted)">Where should it go?</div>
+    <div class="lo-chips">${opts.map(x=>`<button class="lo-chip" data-lo="${x.id}">${x.icon} ${swEsc(x.name)}</button>`).join('')}<button class="lo-chip" data-lo="keep">Keep as cushion</button></div>`;
+  el.querySelectorAll('[data-lo]').forEach(b=>b.addEventListener('click',function(){
+    const v=this.dataset.lo;
+    if(v!=='keep'){
+      const goal=S.goals.find(x=>x.id===Number(v));if(!goal)return;
+      if(!confirm('Move '+cad(lp.left)+' from '+mName(pm)+' to '+goal.name+'?'))return;
+      S.tx.unshift({id:Date.now(),date:lastDay(pm),amount:Math.round(lp.left*100)/100,cat:goal.name,type:'Savings',notes:'Leftover from '+pm});
+      goal.saved=(goal.saved||0)+Math.round(lp.left*100)/100;scheduleSave();
+    }
+    try{localStorage.setItem('mc_leftover_'+pm,'1');}catch(e){}
+    renderLeftover();renderPlan();renderGoals();
+  }));
+}
 function renderGoalsPage(){
+  renderLeftover();renderPlan();
   const remaining=calcRemaining(curM());
   allocPool=Math.max(0,remaining);
   g('alloc-pool-val').textContent=cad(allocPool);
@@ -1109,7 +1242,7 @@ function renderGoals(){
   }));
   el.querySelectorAll('[data-contrib]').forEach(btn=>btn.addEventListener('click',function(){
     const a=parseFloat(prompt('Amount to contribute (CA$):'));
-    if(!isNaN(a)&&a>0){const goal=S.goals.find(x=>x.id===parseInt(this.dataset.contrib));if(goal){goal.saved=(goal.saved||0)+a;scheduleSave();renderGoals();}}
+    if(!isNaN(a)&&a>0){const goal=S.goals.find(x=>x.id===Number(this.dataset.contrib));if(goal){goal.saved=(goal.saved||0)+a;S.tx.unshift({id:Date.now(),date:today(),amount:a,cat:goal.name,type:'Savings',notes:'Added to goal'});scheduleSave();renderGoals();renderPlan();renderGoalsPage_pool();}}
   }));
   el.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',function(){
     const goal=S.goals.find(x=>x.id===parseInt(this.dataset.edit));if(goal)openEditGoal(goal);
