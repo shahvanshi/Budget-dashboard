@@ -289,6 +289,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
     </div>
   </div>
 
+  <div id="sync-problem" role="alert" style="display:none;background:var(--pbg);color:var(--pt);border:1px solid var(--pbrd);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px"></div>
   <div class="nav" id="main-nav">
     <button class="navbtn active" data-page="log">Quick log</button>
     <button class="navbtn" data-page="pending">Inbox <span id="pend-count" style="display:none;background:var(--pink);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:4px"></span></button>
@@ -525,6 +526,7 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
         <span id="sav-cat-fb" style="font-size:12px;display:block;margin-top:6px"></span>
       </div>
     </div>
+    <div style="margin:1.25rem 0 .5rem;font-size:13px;color:var(--muted)">Your data is saved in your own Google Sheet. <a id="sheet-link" href="#" target="_blank" rel="noopener" style="color:var(--green);font-weight:bold">Open it</a></div>
   </div>
 </div>
 
@@ -586,9 +588,11 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 (function(){
 'use strict';
 const CLIENT_ID='956237969585-9lj18eg3j4ui3khqjh5r5f1hm761vs9f.apps.googleusercontent.com';
-const SHEET_ID='1MmvSpbW-z-h_h4ru2VB0HtZZHEzkz05nNaas-aEQG6E';
-const SCOPES='https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
-const BASE='https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID;
+const LEGACY_SHEET_ID='1MmvSpbW-z-h_h4ru2VB0HtZZHEzkz05nNaas-aEQG6E';
+const SHEET_NAME='Money Compass';
+let SHEET_ID=LEGACY_SHEET_ID,usingLegacy=true;
+const SCOPES='https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
+let BASE='https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID;
 const LOCAL_KEY='pfin_v6';
 const SH={TX:'Transactions',GOALS:'Goals',BUDGET:'MonthlyBudget',CATS:'Categories',REC:'Recurring'};
 const DEFAULT_CATS={
@@ -681,18 +685,24 @@ async function onSignedIn(){
   localStorage.setItem('gtoken_expiry',String(Date.now()+55*60*1000));
   g('login-screen').style.display='none';
   g('app-screen').style.display='block';
-  fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+accessToken}})
-    .then(r=>r.ok?r.json():null).then(info=>{
-      if(info){g('user-name').textContent=info.given_name||'';if(info.picture)g('user-avatar').src=info.picture;}
-    }).catch(()=>{});
+  let info=null;
+  try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+accessToken}});if(r.ok)info=await r.json();}catch(e){}
+  if(info){g('user-name').textContent=info.given_name||'';if(info.picture)g('user-avatar').src=info.picture;}
+  const who=info&&info.email?String(info.email).toLowerCase():'';
+  let last='';try{last=localStorage.getItem('mc_last_user')||'';}catch(e){}
+  if(who&&last&&last!==who){
+    try{localStorage.removeItem(LOCAL_KEY);localStorage.removeItem('mc_merchcat');}catch(e){}
+    S={tx:[],goals:[],budget:{},cats:{...DEFAULT_CATS},recurring:[]};
+  }
+  if(who){try{localStorage.setItem('mc_last_user',who);}catch(e){}}
   g('top-period').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   g('log-date').value=today();
   const local=loadLocal();
   if(local){S={...S,...local};if(!S.cats)S.cats={...DEFAULT_CATS};if(!S.recurring)S.recurring=[];if(!S.budget)S.budget={};}
   populateCatUI();renderTx();renderRecBubbles();
-  try{await ensureSheets();await loadFromSheets();populateCatUI();renderTx();renderRecBubbles();}
-  catch(e){setStatus('error','⬤ Sync error — using local data');console.error(e);}
-  pendRefresh().then(()=>{if(location.hash==='#confirm'){const b=document.querySelector('.navbtn[data-page="pending"]');if(b)b.click();}});
+  try{await resolveSheet();await ensureSheets();await loadFromSheets();populateCatUI();renderTx();renderRecBubbles();}
+  catch(e){setStatus('error','⬤ Sync error — using local data');console.error(e);showSyncProblem(e);}
+  if(usingLegacy)pendRefresh().then(()=>{if(location.hash==='#confirm'){const b=document.querySelector('.navbtn[data-page="pending"]');if(b)b.click();}});
 }
 g('btn-signin').addEventListener('click',function(){
   localStorage.removeItem('gtoken');localStorage.removeItem('gtoken_expiry');
@@ -702,8 +712,45 @@ g('btn-signout').addEventListener('click',function(){
   if(accessToken)try{google.accounts.oauth2.revoke(accessToken,()=>{});}catch(e){}
   localStorage.removeItem('gtoken');localStorage.removeItem('gtoken_expiry');
   accessToken=null;S={tx:[],goals:[],budget:{},cats:{...DEFAULT_CATS},recurring:[]};
+  try{localStorage.removeItem(LOCAL_KEY);localStorage.removeItem('mc_last_user');localStorage.removeItem('mc_merchcat');}catch(e){}
   g('login-screen').style.display='flex';g('app-screen').style.display='none';
 });
+
+// ── FIND OR CREATE THIS PERSON'S SHEET ──
+function useSheet(id,legacy){
+  SHEET_ID=id;BASE='https://sheets.googleapis.com/v4/spreadsheets/'+id;usingLegacy=legacy;
+  const l=g('sheet-link');if(l)l.href='https://docs.google.com/spreadsheets/d/'+id;
+  const nb=document.querySelector('.navbtn[data-page="pending"]');if(nb)nb.style.display=legacy?'':'none';
+}
+async function plainGet(url){
+  const r=await fetch(url,{headers:{Authorization:'Bearer '+accessToken}});
+  if(r.status===401){localStorage.removeItem('gtoken');accessToken=null;g('login-screen').style.display='flex';g('app-screen').style.display='none';throw new Error('Token expired');}
+  return r;
+}
+async function resolveSheet(){
+  const probe=await plainGet('https://sheets.googleapis.com/v4/spreadsheets/'+LEGACY_SHEET_ID+'?fields=spreadsheetId');
+  if(probe.ok){useSheet(LEGACY_SHEET_ID,true);return;}
+  usingLegacy=false;{const nb=document.querySelector('.navbtn[data-page="pending"]');if(nb)nb.style.display='none';}
+  if(probe.status!==403&&probe.status!==404){throw new Error('SHEET_CHECK_FAILED '+probe.status);}
+  const q="name='"+SHEET_NAME+"' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+  const lr=await plainGet('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(q)+'&fields='+encodeURIComponent('files(id,name,createdTime)')+'&orderBy=createdTime&pageSize=10');
+  if(!lr.ok){
+    const err=new Error('DRIVE_LOOKUP_FAILED '+lr.status);err.code='drive';throw err;
+  }
+  const files=((await lr.json()).files)||[];
+  if(files.length){useSheet(files[0].id,false);return;}
+  const cr=await sheetsReq('https://sheets.googleapis.com/v4/spreadsheets',{method:'POST',body:JSON.stringify({properties:{title:SHEET_NAME}})});
+  useSheet(cr.spreadsheetId,false);
+  setStatus('synced','⬤ Created your Money Compass sheet');
+}
+function showSyncProblem(e){
+  const m=String(e&&e.message||'');
+  const box=g('sync-problem');if(!box)return;
+  if(m.indexOf('DRIVE_LOOKUP_FAILED')===0){
+    box.textContent='Could not look for your Money Compass sheet in Google Drive. Nothing was created. Please ask the app owner to check that the Google Drive API is turned on, then reload.';
+    box.style.display='block';
+  }
+}
 
 // ── SHEETS ──
 async function sheetsReq(url,opts={}){
