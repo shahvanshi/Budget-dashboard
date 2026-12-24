@@ -588,6 +588,9 @@ input:disabled{background:var(--surf);color:var(--muted);cursor:not-allowed}
 (function(){
 'use strict';
 const CLIENT_ID='956237969585-9lj18eg3j4ui3khqjh5r5f1hm761vs9f.apps.googleusercontent.com';
+const OWNER_HASH='547330a0558d8babb236232247503919387af99ae59c48bcfd2a64f45c1ebcd7';
+let currentUser='';
+async function sha256hex(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
 const LEGACY_SHEET_ID='1MmvSpbW-z-h_h4ru2VB0HtZZHEzkz05nNaas-aEQG6E';
 const SHEET_NAME='Money Compass';
 let SHEET_ID=LEGACY_SHEET_ID,usingLegacy=true;
@@ -689,6 +692,7 @@ async function onSignedIn(){
   try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+accessToken}});if(r.ok)info=await r.json();}catch(e){}
   if(info){g('user-name').textContent=info.given_name||'';if(info.picture)g('user-avatar').src=info.picture;}
   const who=info&&info.email?String(info.email).toLowerCase():'';
+  currentUser=who;
   let last='';try{last=localStorage.getItem('mc_last_user')||'';}catch(e){}
   if(who&&last&&last!==who){
     try{localStorage.removeItem(LOCAL_KEY);localStorage.removeItem('mc_merchcat');}catch(e){}
@@ -728,10 +732,15 @@ async function plainGet(url){
   return r;
 }
 async function resolveSheet(){
-  const probe=await plainGet('https://sheets.googleapis.com/v4/spreadsheets/'+LEGACY_SHEET_ID+'?fields=spreadsheetId');
-  if(probe.ok){useSheet(LEGACY_SHEET_ID,true);return;}
+  // Only the app owner uses the original sheet. Being able to open it is not enough (it may be shared by link).
+  const isOwner=currentUser&&(await sha256hex(currentUser))===OWNER_HASH;
+  if(isOwner){
+    const probe=await plainGet('https://sheets.googleapis.com/v4/spreadsheets/'+LEGACY_SHEET_ID+'?fields=spreadsheetId');
+    if(probe.ok){useSheet(LEGACY_SHEET_ID,true);return;}
+    if(probe.status!==403&&probe.status!==404){throw new Error('SHEET_CHECK_FAILED '+probe.status);}
+  }
+  if(!currentUser){throw new Error('SHEET_CHECK_FAILED no-email');}
   usingLegacy=false;{const nb=document.querySelector('.navbtn[data-page="pending"]');if(nb)nb.style.display='none';}
-  if(probe.status!==403&&probe.status!==404){throw new Error('SHEET_CHECK_FAILED '+probe.status);}
   const q="name='"+SHEET_NAME+"' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
   const lr=await plainGet('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(q)+'&fields='+encodeURIComponent('files(id,name,createdTime)')+'&orderBy=createdTime&pageSize=10');
   if(!lr.ok){
